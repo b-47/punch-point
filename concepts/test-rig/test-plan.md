@@ -76,7 +76,7 @@ A page of text is about 2,000 dots. At 5 dots per second, striking alone takes a
 ## Later tests
 
 These need parts we don't have:
-- **Set screw die:** an M3 set screw, 20 to 30 mm long, for standard-size dots. Fits the same carrier.
+- **Set screw die:** an M3 set screw (1.5 mm hole) for standard-size dots. Stores only sell short ones, so it needs a new carrier.
 - **M4 set screw die:** a 2.0 mm hole. Needs a carrier for M4 nuts.
 - **Perkins die:** $8.95 from Perkins. Needs its own carrier.
 - **24 V solenoid**, run at 20 V from a USB-C charger.

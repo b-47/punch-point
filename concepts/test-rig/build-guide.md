@@ -137,7 +137,7 @@ The tip should rise about 1 mm above the table at the top of the stroke.
 5. Lay cardstock under the die. Turn the die screw up until the strip slides under it with a little drag.
 6. Hold the die's head with pliers and tighten the lock nut.
 
-The die hole is 2.5 mm across, so dots come out about 2.5 mm wide. An M3 set screw (1.5 mm hole, 20 to 30 mm long) fits the same carrier and should give standard-size dots. With it, lower the pin about one jack turn.
+The die hole is 2.5 mm across, so dots come out about 2.5 mm wide. Standard braille dots are about 1.5 mm wide. They need an M3 set screw as the die, which has a 1.5 mm hole. Stores sell M3 set screws only up to about 12 mm long, and this carrier needs one over 20 mm. So standard-size dots need a new carrier for a short set screw.
 
 ## 11. First dot by hand
 

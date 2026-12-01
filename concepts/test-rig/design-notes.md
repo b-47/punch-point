@@ -30,7 +30,9 @@ BrailleRAP reported two problems, and the rig is built around both:
 
 The die is the 2.5 mm hex hole in an M3 socket head screw, which we have. Dots come out about 2.5 mm wide; braille is about 1.5 mm. That is fine for force, speed and wear tests, but too wide for a fair reading test.
 
-An M3 set screw has a 1.5 mm hole and fits the same carrier. With this pin it should give a dot about 1.6 mm wide and 0.35 to 0.5 mm tall. It costs a few dollars.
+An M3 set screw has a 1.5 mm hole. With this pin it should give a dot about 1.6 mm wide and 0.35 to 0.5 mm tall.
+
+This carrier would need one over 20 mm long, but stores sell M3 set screws only up to about 12 mm. Using one needs a new carrier that holds a short set screw near the paper.
 
 ## Parts
 
