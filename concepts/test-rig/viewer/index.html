@@ -129,7 +129,7 @@ button:focus-visible, input:focus-visible, .seg input:focus-visible + span { out
 .x-nose { fill: var(--steel); opacity: 0.55; }
 .x-screw { fill: var(--metal-dark); }
 .x-cavity { fill: var(--scene); }
-.x-stylus { fill: var(--metal); stroke: var(--metal-dark); stroke-width: 0.02; }
+.x-pin { fill: var(--metal); stroke: var(--metal-dark); stroke-width: 0.02; }
 .x-nut { fill: var(--metal); opacity: 0.8; }
 .x-paper { fill: var(--sheet); stroke: var(--ink); stroke-width: 0.02; }
 .x-face { stroke: var(--strike); stroke-width: 0.025; stroke-dasharray: 0.08 0.06; }
@@ -197,7 +197,7 @@ input[type="range"] { width: 100%; accent-color: var(--steel); margin: 0; }
 
 <section class="wrap stage" aria-label="Rig in motion">
   <div class="panel viewer" id="viewer">
-    <canvas id="scene" role="img" aria-label="3D model of the test rig. A solenoid under the paper table pushes a steel stylus up through the paper into a metal die."></canvas>
+    <canvas id="scene" role="img" aria-label="3D model of the test rig. A solenoid under the paper table pushes a steel pin up through the paper into a metal die."></canvas>
     <div class="viewer-tools">
       <button id="cutaway" type="button" aria-pressed="true">Cutaway</button>
       <button id="viewRig" type="button">Whole rig</button>
@@ -209,10 +209,10 @@ input[type="range"] { width: 100%; accent-color: var(--steel); margin: 0; }
 
   <div class="panel xsec">
     <figure>
-      <svg id="xsec" viewBox="-3.6 -3.2 7.2 5.8" role="img" aria-label="Cross-section at the punch point. The stylus rises through the table, lifts the paper to the die, and pushes it into the die socket to form a dot.">
+      <svg id="xsec" viewBox="-3.6 -3.2 7.2 5.8" role="img" aria-label="Cross-section at the punch point. The pin rises through the table, lifts the paper to the die, and pushes it into the die socket to form a dot.">
         <g id="xStatic"></g>
         <path id="xNut" class="x-nut"></path>
-        <path id="xStylus" class="x-stylus"></path>
+        <path id="xPin" class="x-pin"></path>
         <path id="xPaper" class="x-paper"></path>
         <g id="xLabels"></g>
       </svg>
@@ -237,17 +237,17 @@ input[type="range"] { width: 100%; accent-color: var(--steel); margin: 0; }
       </div>
       <div class="knob">
         <div class="knob-head"><label for="die">Die face above table</label><output id="dieOut" for="die">1.00 mm</output></div>
-        <input id="die" type="range" min="0.50" max="1.50" step="0.05" value="1.00">
+        <input id="die" type="range" min="0.10" max="1.00" step="0.05" value="0.25">
       </div>
       <div class="knob">
         <div class="knob-head"><span id="sockLabel">Die socket</span></div>
         <div class="seg" role="radiogroup" aria-labelledby="sockLabel">
-          <label><input type="radio" name="sock" value="1.5" checked><span>M3 screw, 1.5 mm socket</span></label>
-          <label><input type="radio" name="sock" value="2.0"><span>M4 screw, 2.0 mm socket</span></label>
+          <label><input type="radio" name="sock" value="2.5" checked><span>M3 socket head, 2.5 mm socket</span></label>
+          <label><input type="radio" name="sock" value="1.5"><span>M3 set screw, 1.5 mm socket</span></label>
         </div>
       </div>
       <div class="knob">
-        <div class="knob-head"><span id="tipLabel">Stylus tip radius</span></div>
+        <div class="knob-head"><span id="tipLabel">Pin end radius</span></div>
         <div class="seg" role="radiogroup" aria-labelledby="tipLabel">
           <label><input type="radio" name="tip" value="0.6"><span>0.6 mm</span></label>
           <label><input type="radio" name="tip" value="0.75" checked><span>0.75 mm</span></label>
@@ -262,9 +262,9 @@ input[type="range"] { width: 100%; accent-color: var(--steel); margin: 0; }
     <input id="scrub" type="range" min="0" max="1000" value="450" aria-label="Position in the strike cycle">
     <ol class="phases" id="phases">
       <li data-p="0"><b>1</b>At rest<span class="r">coil off</span></li>
-      <li data-p="1"><b>2</b>Plunger accelerates<span class="r num">0 to 8.75 mm</span></li>
-      <li data-p="2"><b>3</b>Paper lifts to the die<span class="r num" id="ph3">8.75 to 9.52 mm</span></li>
-      <li data-p="3" class="strike"><b>4</b>Dot forms, plunger seats<span class="r num" id="ph4">9.52 to 10.00 mm</span></li>
+      <li data-p="1"><b>2</b>Plunger accelerates<span class="r num" id="ph2">0 to 6.05 mm</span></li>
+      <li data-p="2"><b>3</b>Paper lifts to the die<span class="r num" id="ph3">6.05 to 6.07 mm</span></li>
+      <li data-p="3" class="strike"><b>4</b>Dot forms, plunger seats<span class="r num" id="ph4">6.07 to 7.00 mm</span></li>
       <li data-p="4"><b>5</b>Pulse off, plunger falls<span class="r">the dot stays</span></li>
       <li data-p="5"><b>6</b>Paper slides to the next cell<span class="r num">6 mm</span></li>
     </ol>
@@ -279,13 +279,16 @@ input[type="range"] { width: 100%; accent-color: var(--steel); margin: 0; }
 <script>
 (() => {
 
-// ---------------------------------------------------------------- geometry (mm, from punch_rig_018.scad)
-const STROKE = 10, TIP_FULL = 1.25, NOSE_Z = 1.6, SKIN = 1.2, HOLE_R = 1.7, NUT_BORE_R = 3.45;
-const DOG_R = 1.0, DOG_L = 1.5, THREAD_R = 1.5, SCREW_R = 1.5, SOCKET_DEPTH = 1.5;
-const s = { t: 0.23, D: 1.0, sock: 1.5, R: 0.75 };
+// ---------------------------------------------------------------- geometry (mm, from the model; parts.js sets RIG_GEOM)
+const G = window.RIG_GEOM || { stroke: 7, tipFull: 0.95 };
+const STROKE = G.stroke, TIP_FULL = G.tipFull;   // plunger travel from rest, and the tip's height at the end of it
+const HOLE_R = 0.9;                              // the pin guide's bore, 1.8 mm
+const PIN_R = 0.75, SOCKET_DEPTH = 1.3;          // a dowel pin 1.5 mm across
+const D_SET = 0.25;                               // die face as the build guide sets it: the paper just drags under it
+const s = { t: 0.23, D: D_SET, sock: 2.5, R: 0.75 };
 const CYCLE = 3.2;   // seconds per animated strike
 const SLIDE0 = 0.88, SLIDE1 = 0.98, CELL = 6;   // after each strike the strip slides one cell along the fence
-const OLD_DOTS = 7;                             // dots from earlier strikes, 6 mm apart behind the stylus
+const OLD_DOTS = 7;                             // dots from earlier strikes, 6 mm apart behind the pin
 const STRIP_END = 45;                           // the strip is drawn from y = -45 to 45 mm
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -306,41 +309,41 @@ const maxTipAt = (u) => TIP_FULL - STROKE + (u < 0.58 ? liftAt(u) : STROKE);
 const slideAt = (u) => CELL * smooth(SLIDE0, SLIDE1, u);
 const dotH = () => Math.max(0, Math.min(SOCKET_DEPTH, TIP_FULL + s.t - s.D));
 
-// top surface of the stylus at radius a, tip apex at z = tip
-function stylusZ(a, tip) {
+// top surface of the pin at radius a, tip apex at z = tip. The end is a dome of radius s.R; a dome
+// smaller than the pin rounds down into its side.
+function pinZ(a, tip) {
   a = Math.abs(a);
+  if (a > PIN_R) return -Infinity;
   if (a <= s.R) return tip - s.R + Math.sqrt(s.R * s.R - a * a);
-  if (a <= DOG_R) return Math.max(tip - DOG_L, tip - s.R - (a - s.R) * 0.6);
-  if (a <= THREAD_R) return tip - DOG_L;
-  return -Infinity;
+  return tip - s.R - (a - s.R);
 }
-// The paper is lifted as a tent until it meets the die face. Past that, the stylus presses it into
-// the socket, and that part is permanent: it is the dot. When the stylus falls, the paper rides down
+// The paper is lifted as a tent until it meets the die face. Past that, the pin presses it into
+// the socket, and that part is permanent: it is the dot. When the pin falls, the paper rides down
 // on it and lands on the table with the dot still raised.
 function formedDot(a, maxTip) {
   const face = s.D - s.t;
   const F = Math.max(0, Math.min(SOCKET_DEPTH, maxTip - face));
   if (F <= 0 || a >= s.sock / 2) return 0;
-  return Math.max(0, Math.min(F, stylusZ(a, maxTip) - face));
+  return Math.max(0, Math.min(F, pinZ(a, maxTip) - face));
 }
 // paper underside at radius a from the dot's centre
 function paperBottom(a, tip, maxTip) {
   a = Math.abs(a);
   const face = s.D - s.t;
   const F = Math.max(0, Math.min(SOCKET_DEPTH, maxTip - face));
-  const held = Math.min(Math.max(tip - F, 0), face);   // how high the stylus holds the paper
-  let b = Math.max(0, held * (1 - smooth(0.9, 3.6, a)) + formedDot(a, maxTip), stylusZ(a, tip));
+  const held = Math.min(Math.max(tip - F, 0), face);   // how high the pin holds the paper
+  let b = Math.max(0, held * (1 - smooth(0.9, 3.6, a)) + formedDot(a, maxTip), pinZ(a, tip));
   if (a >= s.sock / 2) b = Math.min(b, face);
   return b;
 }
 
-// room between the stylus and the socket edge at the end of the stroke (negative: stylus reaches the die face)
+// room between the pin and the socket edge at the end of the stroke (negative: pin reaches the die face)
 function rimClearance() {
   const px = s.sock / 2, pz = s.D;
-  if (stylusZ(px, TIP_FULL) >= pz) return pz - stylusZ(px, TIP_FULL);
+  if (pinZ(px, TIP_FULL) >= pz) return pz - pinZ(px, TIP_FULL);
   let best = Infinity;
   for (let i = 0; i <= 400; i++) {
-    const x = THREAD_R * i / 400, z = stylusZ(x, TIP_FULL);
+    const x = PIN_R * i / 400, z = pinZ(x, TIP_FULL);
     best = Math.min(best, Math.hypot(x - px, z - pz));
   }
   return best;
@@ -361,14 +364,11 @@ const X0 = -3.6, X1 = 3.6, ZTOP = 3.2, ZBOT = -2.6;
 function drawStatic() {
   const g = $('xStatic'); g.replaceChildren();
   const L = $('xLabels'); L.replaceChildren();
-  // table skin with the stylus hole, and the round bore wall below it
+  // the table, and the pin guide sitting in its cone seat, with the guide's bore
   el('path', { class: 'x-table', d:
-    `M${X0} ${Y(0)} H${-HOLE_R} V${Y(-SKIN)} H${-NUT_BORE_R} V${Y(ZBOT)} H${X0} Z ` +
-    `M${X1} ${Y(0)} H${HOLE_R} V${Y(-SKIN)} H${NUT_BORE_R} V${Y(ZBOT)} H${X1} Z` }, g);
-  // printed nose around the die screw (an M4 die is a 4 mm screw)
-  const sr = s.sock === 2 ? 2.0 : SCREW_R;
-  el('path', { class: 'x-nose', d:
-    `M${X0} ${Y(ZTOP)} V${Y(NOSE_Z)} H${-sr} V${Y(ZTOP)} Z M${X1} ${Y(ZTOP)} V${Y(NOSE_Z)} H${sr} V${Y(ZTOP)} Z` }, g);
+    `M${X0} ${Y(0)} H${-HOLE_R} V${Y(ZBOT)} H${X0} Z M${X1} ${Y(0)} H${HOLE_R} V${Y(ZBOT)} H${X1} Z` }, g);
+  // the die screw: a socket head (5.5 mm across) or a set screw (3 mm across)
+  const sr = s.sock === 2.5 ? 2.75 : 1.5;
   // die screw with its hex socket (section across flats) and the drill-point bottom
   const h = s.sock / 2, D = s.D;
   el('path', { class: 'x-screw', d:
@@ -378,25 +378,23 @@ function drawStatic() {
   const t = (x, z, txt, cls = 'x-label', anchor = 'start') => {
     const n = el('text', { class: cls, x, y: Y(z), 'text-anchor': anchor }, L); n.textContent = txt;
   };
-  t(sr + 0.12, 2.85, s.sock === 2 ? 'M4 set screw' : 'M3 set screw', 'x-label strong');
-  t(sr + 0.12, 2.6, 'printed nose');
+  t(sr + 0.12, 2.85, s.sock === 2.5 ? 'M3 socket head, the die' : 'M3 set screw, the die', 'x-label strong');
   t(X1 - 0.08, D + 0.07, 'die face', 'x-label', 'end');
-  t(X0 + 0.08, -0.85, 'table skin');
-  t(-NUT_BORE_R + 0.1, -2.15, 'nut bore');
+  t(X0 + 0.08, -0.85, 'table');
+  t(HOLE_R + 0.1, -2.15, 'pin guide');
 }
 
 function drawMoving(lift, maxTip, slide) {
   const tip = TIP_FULL - STROKE + lift;
-  // stylus outline from the profile, down past the bottom of the view; lock nut 6 mm below the tip
+  // pin outline from the profile, down past the bottom of the view
   const pts = [];
   const N = 80;
   for (let i = 0; i <= N; i++) {
-    const x = -THREAD_R + 2 * THREAD_R * i / N;
-    pts.push(`${x.toFixed(3)} ${Y(stylusZ(x, tip))}`);
+    const x = -PIN_R + 2 * PIN_R * i / N;
+    pts.push(`${x.toFixed(3)} ${Y(pinZ(x, tip))}`);
   }
-  const nutTop = tip - 6 + 2.4, nutBot = tip - 6;
-  $('xStylus').setAttribute('d', `M${-THREAD_R} ${Y(ZBOT - 1)} L${pts.join(' L')} L${THREAD_R} ${Y(ZBOT - 1)} Z`);
-  $('xNut').setAttribute('d', nutTop > ZBOT - 0.5 ? `M-2.75 ${Y(nutBot)} H2.75 V${Y(nutTop)} H-2.75 Z` : '');
+  $('xPin').setAttribute('d', `M${-PIN_R} ${Y(ZBOT - 1)} L${pts.join(' L')} L${PIN_R} ${Y(ZBOT - 1)} Z`);
+  $('xNut').setAttribute('d', '');
   // paper: underside and top surface
   const top = [], bot = [];
   const M = 240;
@@ -418,8 +416,9 @@ function updateReadouts() {
   $('outH').textContent = fmt(h);
   $('outBase').textContent = 'about ' + s.sock.toFixed(2) + ' mm';
   $('outReach').textContent = 'at ' + reach.toFixed(2) + ' mm';
-  $('ph3').textContent = `8.75 to ${reach.toFixed(2)} mm`;
-  $('ph4').textContent = `${reach.toFixed(2)} to 10.00 mm`;
+  $('ph2').textContent = `0 to ${(STROKE - TIP_FULL).toFixed(2)} mm`;
+  $('ph3').textContent = `${(STROKE - TIP_FULL).toFixed(2)} to ${reach.toFixed(2)} mm`;
+  $('ph4').textContent = `${reach.toFixed(2)} to ${STROKE.toFixed(2)} mm`;
   const c = rimClearance();
   $('outRim').textContent = (c < 0 ? '−' : '') + Math.abs(c).toFixed(2) + ' mm';
   const v = $('verdict');
@@ -428,16 +427,19 @@ function updateReadouts() {
     v.textContent = 'No dot. The die is too high for this paper. Lower the die.';
   } else if (c < 0) {
     v.className = 'verdict bad';
-    v.textContent = 'The stylus hits the die. Expect a cut in the paper. Raise the die, or use the M4 socket.';
+    v.textContent = 'The pin hits the die. Expect a cut in the paper. Raise the die, or lower the pin.';
   } else if (c < s.t) {
     v.className = 'verdict warn';
-    v.textContent = `Tight. The paper is ${s.t.toFixed(2)} mm thick, but the socket edge leaves only ${c.toFixed(2)} mm. The dot's edge may crack. Raise the die, file a finer tip, or try the M4 socket.`;
+    v.textContent = `Tight. The paper is ${s.t.toFixed(2)} mm thick, but the socket edge leaves only ${c.toFixed(2)} mm. The dot's edge may crack. Raise the die, or round the pin's end more.`;
+  } else if (s.sock > 2) {
+    v.className = 'verdict warn';
+    v.textContent = `The paper fits, but the dot comes out about ${s.sock.toFixed(1)} mm wide. A braille dot is about 1.5 mm. A die hole of about 2.0 to 2.2 mm would suit the 1.5 mm pin.`;
   } else {
     v.className = 'verdict ok';
     v.textContent = `Good fit. The paper is ${s.t.toFixed(2)} mm thick, and the socket edge leaves ${c.toFixed(2)} mm.`;
   }
   $('paperOut').textContent = fmt(s.t);
-  $('dieOut').textContent = fmt(s.D) + (Math.abs(s.D - 1) < 0.001 ? '' : ` (${(Math.abs(s.D - 1) / 0.5).toFixed(1)} turn ${s.D > 1 ? 'up' : 'down'})`);
+  $('dieOut').textContent = fmt(s.D) + (Math.abs(s.D - D_SET) < 0.001 ? '' : ` (${(Math.abs(s.D - D_SET) / 0.5).toFixed(1)} turn ${s.D > D_SET ? 'up' : 'down'})`);
 }
 
 let lastPhase = -1;
@@ -483,25 +485,35 @@ let cut = true;
 
 const PARTS = [
   ['frame', 0x3b79a6, 0.15, 0.55, false],
-  ['arm', 0x3b79a6, 0.15, 0.55, false],
   ['table', 0xa7c4d9, 0.1, 0.6, false],
+  ['guide', 0xe58a2e, 0.1, 0.6, false],
+  ['carrier', 0xe58a2e, 0.1, 0.6, false],
+  ['thumb_nut', 0xe58a2e, 0.1, 0.6, false],
+  ['jack_knob', 0xe58a2e, 0.1, 0.6, false],
+  ['stop_sleeve', 0xc9a24a, 0.1, 0.6, false],
+  ['rubber_washer', 0x2b2b2b, 0.05, 0.9, false],
   ['sol_frame', 0x5b6168, 0.7, 0.4, false],
   ['sol_coil', 0xb4612f, 0.3, 0.45, false],
   ['die_screw', 0x464d55, 0.7, 0.35, false],
   ['die_nuts', 0xc5cbd1, 0.8, 0.3, false],
+  ['carrier_screws', 0x464d55, 0.7, 0.35, false],
+  ['table_screw', 0x464d55, 0.7, 0.35, false],
   ['back_screws', 0x464d55, 0.7, 0.35, false],
+  ['jack', 0xc5cbd1, 0.8, 0.3, false],
   ['spring', 0xc5cbd1, 0.8, 0.3, 'spring'],
   ['plunger', 0xc5cbd1, 0.8, 0.3, true],
-  ['standoff', 0xc9a24a, 0.8, 0.3, true],
-  ['nut', 0xb4bac0, 0.8, 0.3, true],
-  ['stylus', 0x8a929b, 0.8, 0.3, true],
+  ['coupler', 0xd9b440, 0.1, 0.6, true],
+  ['rod_nut', 0xb4bac0, 0.8, 0.3, true],
+  ['clamp_screw', 0x464d55, 0.7, 0.35, true],
+  ['clamp_nut', 0xb4bac0, 0.8, 0.3, true],
+  ['pin', 0x8a929b, 0.8, 0.3, true],
 ];
 
 function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
 function applyTheme() { if (scene) scene.background = new THREE.Color(cssVar('--scene') || '#E4EAF0'); }
 
 const VIEWS = {
-  rig: { target: [-4, -30, 0], pos: [118, 40, 220] },
+  rig: { target: [2, -32, 0], pos: [150, 50, 250] },
   tip: { target: [0, 0.4, 0], pos: [16, 9, 30] },
 };
 function setView(name) {
@@ -547,7 +559,7 @@ function setDisc(mesh, zAt) {
   mesh.geometry.computeVertexNormals();
 }
 
-const RP = 3.6, RD = 1.5;   // patch around the stylus; discs around the earlier dots
+const RP = 3.6, RD = 1.5;   // patch around the pin; discs around the earlier dots
 function buildPaper(root) {
   const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, metalness: 0, side: THREE.DoubleSide, transparent: true, opacity: 0.92 });
   mat.userData.paper = true;
@@ -556,7 +568,7 @@ function buildPaper(root) {
   root.add(paperGroup);
   // a long strip, so its ends stay outside the drawn part while it slides
   const shape = new THREE.Shape();
-  shape.moveTo(-28, -STRIP_END - 15); shape.lineTo(19.4, -STRIP_END - 15); shape.lineTo(19.4, STRIP_END + 15); shape.lineTo(-28, STRIP_END + 15); shape.closePath();
+  shape.moveTo(-28, -STRIP_END - 15); shape.lineTo(19.9, -STRIP_END - 15); shape.lineTo(19.9, STRIP_END + 15); shape.lineTo(-28, STRIP_END + 15); shape.closePath();
   const hole = new THREE.Path(); hole.absarc(0, 0, RP, 0, Math.PI * 2, true); shape.holes.push(hole);
   for (let k = 1; k <= OLD_DOTS; k++) {
     const h = new THREE.Path(); h.absarc(0, CELL * k, RD, 0, Math.PI * 2, true); shape.holes.push(h);

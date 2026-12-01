@@ -201,6 +201,14 @@ def check(path):
 # What the plate's G-code must say: the walls, and a brim that is really there.
 GCODE_WANT = {"perimeters": "3", "top_solid_layers": "4", "bottom_solid_layers": "4",
               "fill_density": "15%", "fill_pattern": "gyroid", "brim_width": "5"}
+# Plates sliced on the Core One's stock 0.20 mm Balanced profile, with nothing changed. On
+# 2026-11-04 the version 022 plate printed badly with the settings above, and Bryan asked for stock.
+STOCK_PLATES = set()
+# Plates sliced on Balanced with the prusa-slice --strong walls. On 2026-11-07 Bryan asked for a
+# stronger full reprint in PLA (the MK4-printed frame split along its layers), then for a lighter
+# rig: since version 026 it prints as a frame plate, printed once, and a plate of the parts that
+# change. Since version 027 it is sliced for silk PLA (the Generic PLA Silk profile: 225 C, 7.5 mm3/s).
+STRONG_PLATES = {"v030_frame_coreone", "v030_parts_coreone"}
 
 
 def gcode_audit(path):
@@ -210,8 +218,17 @@ def gcode_audit(path):
         return [f"{path.name} is missing: slice the plate"]
     text = path.read_text(errors="replace")
     conf = dict(re.findall(r"^; (\w+) = (.*)$", text, re.M))
-    bad = [f"{k} is {conf.get(k, 'missing')}, should be {v}" for k, v in GCODE_WANT.items() if conf.get(k) != v]
-    if conf.get("brim_type", "no_brim") == "no_brim" or ";TYPE:Skirt/Brim" not in text:
+    if path.stem in STRONG_PLATES:
+        want = {"layer_height": "0.2", "perimeters": "4", "top_solid_layers": "5", "bottom_solid_layers": "5",
+                "fill_density": "25%", "fill_pattern": "gyroid"}
+        bad = [f"{k} is {conf.get(k, 'missing')}, should be {v} (Balanced, strong walls)" for k, v in want.items() if conf.get(k) != v]
+    elif path.stem in STOCK_PLATES:
+        want = {"layer_height": "0.2", "perimeters": "2", "top_solid_layers": "5", "bottom_solid_layers": "3",
+                "fill_density": "15%", "fill_pattern": "grid", "brim_type": "no_brim"}
+        bad = [f"{k} is {conf.get(k, 'missing')}, should be {v} (stock Balanced)" for k, v in want.items() if conf.get(k) != v]
+    else:
+        bad = [f"{k} is {conf.get(k, 'missing')}, should be {v}" for k, v in GCODE_WANT.items() if conf.get(k) != v]
+    if path.stem not in STOCK_PLATES | STRONG_PLATES and (conf.get("brim_type", "no_brim") == "no_brim" or ";TYPE:Skirt/Brim" not in text):
         bad.append(f"no brim prints (brim_type = {conf.get('brim_type', 'missing')})")
     if re.search(r"^;TYPE:.*[Ss]upport", text, re.M):
         bad.append("the plate prints support material")
@@ -237,8 +254,9 @@ def main():
                 print(f"  {f}")
             for n in r["notes"]:
                 print(f"  note: {n}")
-    # one G-code file per plate: rig_plate, rig_plate_mk4, filament_plate_coreone
-    for plate in sorted(PRINT.glob("*_plate*.gcode")) or [PRINT / "rig_plate.gcode"]:
+    # one G-code file per plate: the *_plate* files, and every named plate above even if missing
+    plates = set(PRINT.glob("*_plate*.gcode")) | {PRINT / f"{p}.gcode" for p in STOCK_PLATES | STRONG_PLATES}
+    for plate in sorted(plates) or [PRINT / "rig_plate.gcode"]:
         g = gcode_audit(plate)
         ok &= not g
         print(f"{plate.name}: {'ok' if not g else 'FAIL'}")

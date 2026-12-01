@@ -1,229 +1,215 @@
 # Build the punch test rig
 
-Printing takes about 2.5 hours, and assembly about an hour. After the build, run the [test plan](test-plan.md).
+About 2 hours of printing and 1 hour of assembly. Then run the [test plan](test-plan.md).
 
-![The finished rig: a blue printed frame holds the solenoid upright, with a paper table on top and the arm over the paper.](media/build/9-finished.png)
+![The finished rig: a blue frame holds the solenoid upright. The paper table sits under the top jaw, and an orange carrier on the jaw holds the die.](media/build/12-finished.png)
 
 ## What you need
 
 ### Printed parts
 
-Print in PLA. The files are in [`print/`](print/).
+[`print/all_parts.stl`](print/all_parts.stl) is every part on one plate, about 45 g. Each part already lies the way it must print. Don't rotate them.
 
-| File | What it holds | Plastic and time |
-| --- | --- | --- |
-| `filament_plate_mk4.3mf` | The die arm, the coupler table (marked 8.3), one coupler and a 3.5 mm stop sleeve, for a Prusa MK4 | 11 g, 40 minutes |
-| `filament_plate_coreone.3mf` | The same plate for a Prusa Core One | 11 g, 40 minutes |
-| `frame.stl`, `shims.stl`, `washers.stl` | The frame, the fence shims and the arm washers. Print them if you don't have them from an earlier version. | |
+| Setting | Value |
+| --- | --- |
+| Layer height | 0.2 mm |
+| Walls | 4 |
+| Top and bottom layers | 5 each |
+| Infill | 25%, gyroid |
+| Supports, brim | None |
+| Filament | PLA. Silk PLA works but is weaker between layers. |
 
-The plate uses 0.20 mm layers, 2 perimeters, 4 top and 4 bottom layers, 15% gyroid infill, a 5 mm brim and no supports. For another printer, use the STL files with the same settings.
+For a Prusa Core One, `v030_frame_coreone.3mf` and `v030_parts_coreone.3mf` are already sliced.
 
 ### Hardware
 
-Solenoid, stylus and die:
-- 1 JF-0826B solenoid, 12 V. A solenoid is an electromagnet with a steel rod inside, the plunger. The plunger jumps 10 mm when you switch the power on.
-- The printed coupler. It screws onto the plunger's push rod by a captive nut. The pin on its top is the stylus, the part that pushes the paper.
-- The hole in the arm's nose is the die. You need no screw or standoff for it.
-- 1 M3 nut for the coupler.
-
-Frame:
-- 2 M3 x 6 socket head screws. They go through the back wall into the solenoid's own threaded holes.
-- 4 M3 x 8 socket head screws and 4 M3 nuts, for the table. M3 x 10 also works.
-- 2 M3 x 20 socket head screws and 2 M3 nuts, for the arm, with the 2 printed washers.
-
-You need no M4 screws, no standoffs and no steel pins.
+- 1 steel dowel pin, 1.5 x 16 mm
+- 5 M3 x 16 screws: jack, table, two carrier screws, clamp
+- 1 M3 x 20 screw: the die
+- 2 M3 x 6 screws: back screws into the solenoid
+- 8 M3 nuts
+- 1 JF-0826B 12 V solenoid. Keep the rubber washer that comes on its push rod.
 
 Electronics:
-- 1 ESP32 board and a USB cable that carries data. The ESP32 is a small board you can program.
-- 1 logic-level MOSFET, an electronic switch: IRLB8721 or IRLZ44N.
-- 1 1N4007 diode.
-- 1 100 ohm resistor and 1 10k ohm resistor.
-- 1 1000 µF (microfarad) capacitor, rated for 25 V or more.
-- 1 sealed 12 V wall adapter, rated 3 A or more, with a 5.5 x 2.1 mm barrel plug. Use a sealed adapter, not an open-frame power supply with bare terminals.
-- 1 barrel jack to screw terminal adapter.
-- A breadboard and jumper wires.
+- ESP32 board and a data USB cable
+- Logic-level MOSFET: IRLB8721 or IRLZ44N
+- 1N4007 diode
+- 100 ohm and 10k ohm resistors
+- 1000 µF capacitor, 25 V or more
+- Sealed 12 V adapter, 3 A or more, 5.5 x 2.1 mm barrel plug, and a barrel-jack-to-screw-terminal adapter
+- Breadboard and jumper wires
 
 ### Tools
 
-- Calipers.
-- A 2.5 mm hex key. One with a ball end helps.
-- Small pliers or a 5.5 mm wrench, to hold nuts.
-- Tweezers, to place two of the nuts.
-- Fine sandpaper, 400 grit or finer, to smooth the stylus's tip. Optional, but the dots come out cleaner.
+2.5 mm hex driver, calipers, small pliers, a drill, and 400 and 1000 grit sandpaper.
 
-## 1. Print the parts
+## 1. Prepare the prints
 
-1. Print the rig plate.
-2. Peel off the brim. Check that every screw hole is clear.
+1. Look through each pin guide. If a string of plastic crosses the hole, push it out with the pin.
+2. Drop an M3 nut into the slot on top of each coupler.
+3. Press the knob onto an M3 x 16 head until it bottoms out. This is the jack screw.
+4. Press an M3 nut into the thumb nut.
 
-## 2. Check the stylus
+## 2. Round the pin's end
 
-![The coupler: a hex bar with a thin pin on top. The pin is the stylus.](media/build/1-stylus.png)
+![Left, a dowel pin as bought. Right, the same pin with one end rounded.](media/build/1-pin.png)
 
-1. Look at the pin on top of the coupler.
-2. Run a fingernail over the tip. If you feel a bump or a thread of plastic, rub the tip on fine sandpaper until it is smooth and round. A rough or sharp tip cuts the paper instead of pressing it.
+1. Measure the pin's width and write it down.
+2. Wearing safety glasses, chuck the pin in a drill with 3 mm sticking out.
+3. With the drill running slowly, sand the end into a dome with 400 grit, then polish with 1000 grit.
 
-The stylus is 1.7 mm across. A braille dot is about 1.5 mm across, so no other pin is needed.
+A fingernail should catch on nothing. Pressed into cardstock on a mouse pad, it should leave a round dent, not a cut.
 
-## 3. Fit the coupler to the solenoid
+## 3. Put the nuts in the frame
 
-![A 3.5 mm stop sleeve and the coupler, in orange, above the solenoid's push rod. The coupler's nut goes on the rod first, and the coupler goes over it.](media/build/2-die-parts.png)
+![Three nuts going into slots on the front of the frame.](media/build/3-frame-nuts.png)
 
-1. Unscrew the acorn nut and the black rubber washer from the push rod, the thin threaded rod on top of the solenoid. You won't need them. Hold the plunger while they're off, or it can slide out of the spring end.
-2. Slide a 3.5 mm stop sleeve, the short printed tube, over the push rod and down onto the solenoid. It can sit on the small raised ring there.
-3. Screw an M3 nut onto the push rod until its top is level with the rod's tip. Only the last 4 mm or so of the rod is threaded.
-4. Lower the coupler over the rod, bottom first. The nut slides up into the hex pocket in the bottom of the coupler. Turn the coupler a little until the pocket drops over the nut and the coupler rests on it.
-5. The coupler is not fastened. It rests on the nut and the nut pushes it up. To change its height, turn the coupler: the pocket turns the nut, and both move on the rod.
-6. Push the plunger in and let it go. The coupler should move about 9 mm, and the nut should land on the sleeve.
+Push an M3 nut into each of the two slots in the top jaw and the one in the shelf. Each nut's hole should line up with its screw hole.
 
-## 4. Fit the solenoid in the frame
+## 4. Fit the jack screw
 
-![The top of the frame with the four table nuts, in orange, beside their slots: two at the back, and two inside the middle slot of the deck.](media/build/4-table-nuts.png)
+![The jack screw going up through the shelf from below.](media/build/4-jack.png)
 
-1. Put the four table nuts in first, while the slot in the deck is empty. The deck is the flat top of the frame.
-   - Two slots open on the back of the frame, just under the deck. Push an M3 nut into each with a hex key until it stops.
-   - The other two open into the slot in the middle of the deck, one on each side, just under the deck. Hold an M3 nut flat with tweezers and set it in the mouth of one slot. It falls through if you let go early. Push it outward with a hex key until it stops.
-![The solenoid, in orange, sliding into the frame from the front, push rod up.](media/build/5-slide-in.png)
+Screw the jack screw up through the shelf, knob down, until its tip stands 2 mm above the shelf. That is the middle of its travel.
 
-2. Find the side of the solenoid with two threaded holes. It is one of its two flat steel sides.
-3. Slide the solenoid in from the front, push rod up, with that side toward the back wall. The stylus ends up under the slot in the deck.
-4. Push the solenoid back until it touches the back wall. Its bottom plate rests on two ledges inside the side walls.
-5. Look through the four slots in the back wall. Two of them line up with the solenoid's holes.
-6. Put an M3 x 6 socket head screw through each of those two slots. Tighten them with the 2.5 mm hex key. Use 6 mm screws, because longer ones can poke past the steel toward the coil.
-7. Lead the solenoid's two wires out through a window in a side wall.
+## 5. Put the coupler on the push rod
 
-![The frame from behind. Two screws, in orange, go through two of the four slots in the back wall.](media/build/6-back-screws.png)
+![The coupler sliding onto the nut on the push rod.](media/build/5-coupler.png)
 
-If no slot lines up with a hole, you can still run the first tests. Two small lips above the solenoid stop it from jumping, and the table holds it in place once it is on. Measure where the holes really are, so we can move the slots to match.
+1. Unscrew the acorn nut and rubber washer from the push rod. Hold the plunger so it doesn't slide out.
+2. Put the rubber washer back on, then the 3.5 mm stop sleeve. Without the washer, use the 4.5 mm sleeve.
+3. Screw an M3 nut onto the push rod until the rod's end is level with the nut's top. It must not sit below the nut.
+4. Thread the clamp screw (M3 x 16) into the coupler's end hole and through its nut. Stop before the tip reaches the round hole on top.
+5. Slide the coupler onto the nut, open side first.
 
-## 5. Fit the table
+## 6. Fit the solenoid
 
-![The table and its four screws, in orange, lifted above the frame. The tube under it slides down over the parts on the push rod.](media/build/7-table.png)
+![The solenoid sliding into the frame from the front.](media/build/6-slide-in.png)
 
-1. Take the table marked 8.3 underneath. Turn the coupler so its flat sides line up with the hex tube under the table.
-2. Lower it onto the deck, so the tube under it slides down over the coupler.
-3. Put in the 4 M3 x 8 socket head screws, loosely. Their heads sink below the table surface.
-4. Reach through the window in the back wall, under the solenoid, and push the plunger up as far as it goes.
-5. The stylus should rise through the small hole in the table, with its tip just above the surface.
-6. Move the table until the plunger slides up and down freely.
-7. Tighten the 4 screws.
-8. Let go of the plunger. It should drop back by itself.
+1. Slide the solenoid in from the front, its side with two threaded holes toward the back plate. The clamp screw points forward.
+2. Guide the fin on the back of the coupler between the two ribs on the back plate.
+3. Push it back until it touches the back plate.
 
-If the coupler sticks in the tube, loosen the table screws and shift the table until it slides freely.
+![Two screws going through the back plate into the solenoid.](media/build/7-back-screws.png)
 
-## 6. Fit the arm
+4. Two of the four slots in the back plate line up with the solenoid's holes. Put an M3 x 6 through each.
+5. Press the solenoid down onto the jack screw and tighten the two screws. Don't use longer screws: they can reach the coil.
+6. Push the plunger up and let go. It should travel about 7 mm and drop back.
 
-![The arm, in orange, lifted above the table. Above it, the two arm screws, each with a printed washer under its head.](media/build/8-arm.png)
+## 7. Fit the table
 
-The die is the hole in the arm's nose. The stylus pushes the paper up into it.
+![The table sliding in from the left.](media/build/8-table.png)
 
-1. Push an M3 nut into each of the two slots in the outer face of the tower, the block that rises beside the table. Push each nut in flat until it stops under its screw hole.
-2. Slide a printed washer, one of the flat rings, onto each of two M3 x 20 screws, up against the head. The arm's screw holes are wider than a screw head, so without them the heads would sink into the plastic.
-3. Put the arm on top of the tower. Fix it with those two screws, washers under the heads, but leave the screws loose.
-4. Push the plunger all the way up and hold it there. Look down into the wide hole in the top of the arm. You see the stylus's tip at the bottom of a small hole.
-5. Slide the arm until the tip sits in the middle of that small hole. Tighten the two arm screws. Let go of the plunger.
-6. Lay a strip of cardstock on the table, under the arm's nose. It should slide with a little drag. If it is stuck, the nose is too low: loosen the arm screws, slip a sheet of printer paper between the arm and the tower, and tighten them again. A sheet raises the nose 0.1 mm.
-7. Push the plunger all the way up again and hold it. The stylus tip should stand about 0.5 mm above the table, about two thicknesses of the cardstock. The paper rises into the die with a small bump.
-8. To change the height, turn the coupler on the push rod. One turn moves the tip 0.5 mm. Turn it down to raise the tip.
+1. Drop the table screw (M3 x 16) head first into the pocket in the key under the table.
+2. Slide the table in from the left until it stops on the upright.
+3. Tighten the thumb nut onto the screw.
 
-## 7. First dot by hand, without the electronics
+## 8. Put in the guide and the pin
 
-You can fire the solenoid without the circuit by touching its wires to a 12 V supply for a moment. The supply must give 12 V and at least 2 A. Any of these works:
-- a 12 V adapter rated 2 A or more
-- a universal adapter set to 12 V, rated 2 A or more at 12 V
-- a bench power supply set to 12 V, with a 2.5 A current limit
+![Cutaway: the pin dropping through the jaw and the guide.](media/build/9-guide.png)
 
-Keep your fingers away from the stylus and arm while the supply is on.
+1. Pick the tightest guide the pin falls through by its own weight. If the pin measured over 1.5 mm, start with three grooves (1.9 mm).
+2. Drop the guide down through the hole in the top jaw into its seat in the table.
+3. With the plunger at rest, drop the pin in, dome up. It stands on the push rod.
 
-1. With the supply unplugged, connect one solenoid wire to one side of the supply. On a barrel plug, the center is usually + and the outer metal is −. The solenoid works either way round.
-   - Without a screw terminal adapter: fold the bare end of the wire over to make it thicker and push it into the plug's center hole. Wrap a bare spare wire tightly around the plug's outer metal. Tape the whole plug so the two can't touch.
-2. If the supply has a voltage dial, set it to 12 V before you plug it in.
-3. Lay a strip of 65 lb cardstock on the table, with its edge against the fence, the side of the tower that faces the table.
-4. Plug in the supply. Fire by touching the free wire to the solenoid's other wire for less than half a second. The solenoid clicks once.
-5. If there is no dot, turn the coupler a quarter turn down, which raises the stylus, and fire again. If the paper tears, turn it back.
-6. Stop when the dot is round and firm.
+![The clamp screw facing the front, with a hex driver going onto it.](media/build/10-clamp.png)
 
-The dot forms on the top of the paper, so you can feel it where it lies.
+4. From the front, turn the clamp screw until it stops against the pin, then about an eighth of a turn more. Forcing it can crack the coupler.
+5. Push the plunger up and let go ten times. The dome should rise out of the guide and drop back each time.
+   - Sticks or drops slowly: use a looser guide.
+   - Wobbles at the top: use a tighter guide.
 
-Wait a few seconds between taps, and stop if the solenoid gets warm. Holding the wires together longer doesn't push harder, it only heats the coil. The settings, speed and wear tests in the test plan need the electronics, which time each pulse.
+## 9. Set the pin height
 
-## 8. Wire the electronics
+The tip should rise about 1 mm above the table at the top of the stroke.
+1. Hold the plunger up and measure the tip's height with the calipers' depth rod.
+2. To change it, loosen the back screws half a turn and turn the jack knob. One turn is 0.5 mm. Clockwise from below raises it.
+3. Press the solenoid down and retighten the back screws.
 
-Unplug the 12 V adapter whenever you change a wire.
+## 10. Fit the die
 
-![Circuit diagram: the 12 V adapter powers the solenoid through the MOSFET. The diode sits across the solenoid, and the ESP32 switches the MOSFET. The steps below list every connection.](media/circuit.svg)
+![The carrier with the die screw and nuts, above the top jaw.](media/build/11-carrier.png)
 
-Make these connections on the breadboard:
-1. Plug the 12 V adapter into the barrel jack adapter. Wire its + terminal to one breadboard rail, the +12 V rail. Wire its − terminal to the other rail, the ground rail.
-2. Put the capacitor across the two rails. Its longer leg goes to +12 V. The side with the stripe goes to ground. A capacitor put in backwards can burst.
-3. Put the MOSFET in the breadboard. With its label toward you and its legs down, the pins are gate, drain and source, from left to right.
-4. Wire one solenoid wire to +12 V and the other to the MOSFET's drain. The solenoid's wires can go either way round.
-5. Put the diode next to the solenoid: its striped end to +12 V, its other end to the MOSFET's drain. A diode put in backwards shorts the adapter the moment the solenoid fires.
-6. Wire the MOSFET's source to ground.
-7. Wire the 100 ohm resistor from the MOSFET's gate to the ESP32 pin labeled GPIO 4.
-8. Wire the 10k ohm resistor from the MOSFET's gate to ground. It keeps the solenoid off while the ESP32 starts up.
-9. Wire an ESP32 pin labeled GND, for ground, to the ground rail.
+1. Push an M3 nut into the pocket under the carrier. Screw the M3 x 20 up through it, head down, until about 9 mm of shank shows below. Add a lock nut on top, loosely.
+2. Lower the die screw into the jaw's hole and set the carrier on the jaw. Put a printed washer on each carrier screw and screw them in loosely.
+3. Turn the die screw by its head until the head touches the table.
+4. Hold the plunger up so the pin's tip sits in the die's hex hole. Tighten the carrier screws.
+5. Lay cardstock under the die. Turn the die screw up until the strip slides under it with a little drag.
+6. Hold the die's head with pliers and tighten the lock nut.
 
-The ESP32 gets its power from the USB cable. Never connect 12 V to the ESP32.
+The die hole is 2.5 mm across, so dots come out about 2.5 mm wide. An M3 set screw (1.5 mm hole, 20 to 30 mm long) fits the same carrier and should give standard-size dots. With it, lower the pin about one jack turn.
 
-For a second solenoid, build a second copy of the solenoid, diode, MOSFET and both resistors. Wire its 100 ohm resistor to the pin labeled GPIO 13.
+## 11. First dot by hand
 
-## 9. Load the code
+Any 12 V supply of 2 A or more works for this. Keep your fingers clear of the pin and die.
 
-The code is in [`firmware/punch_test/`](firmware/punch_test/). It runs on most ESP32 boards and on ESP32-S3 boards.
+1. With the supply unplugged, connect one solenoid wire to one side of it.
+2. Lay 65 lb cardstock under the die, against the fence on the right.
+3. Plug in. Touch the other wire to the supply's other side for under half a second.
+4. Adjust one thing at a time:
+   - No dot or faint: raise the pin a quarter turn of the jack knob.
+   - Torn: lower the pin a quarter turn, or polish the tip more.
+   - Flat top: raise the die a quarter turn.
 
-1. In VS Code, install the pioarduino IDE extension. Install it or PlatformIO IDE, not both.
-2. Open the folder `firmware/punch_test`.
-3. In the status bar, pick `esp32dev` for most ESP32 boards, or `esp32-s3` for ESP32-S3 boards.
-4. Plug in the board and click Upload. The first time, this downloads several gigabytes of tools.
-5. Open the Serial Monitor.
+Wait a few seconds between taps. Holding longer only heats the coil.
 
-To move to a newer ESP32 toolkit later, change the release number in the `platform` line of `platformio.ini`.
+## 12. Wire the electronics
 
-## 10. Fire the first dot with the electronics
+Unplug the adapter whenever you change a wire.
 
-Keep your fingers away from the stylus and arm while the 12 V adapter has power.
+![Circuit diagram: the 12 V adapter powers the solenoid through the MOSFET, with the diode across the solenoid. The ESP32 switches the MOSFET.](media/circuit.svg)
 
-1. Plug in the 12 V adapter.
-2. Lay a strip of 65 lb cardstock on the table, with its edge against the fence. The fence is the side of the tower that faces the table. A strip about 30 mm wide leaves the tick marks on the table in view.
-3. In the Serial Monitor, type `f 25` and press Enter. The solenoid should click once.
-4. Look at the top of the paper. If there is no dot, turn the coupler a quarter turn down, which raises the stylus, and fire again.
-5. Stop when the dot is round and firm and the paper isn't torn.
+1. Adapter + to one breadboard rail (+12 V), − to the other (ground).
+2. Capacitor across the rails: long leg to +12 V, striped side to ground.
+3. MOSFET in the breadboard. Label facing you, legs down: gate, drain, source.
+4. Solenoid between +12 V and the drain.
+5. Diode across the solenoid: striped end to +12 V. Backwards, it shorts the adapter.
+6. Source to ground.
+7. 100 ohm from the gate to ESP32 GPIO 4.
+8. 10k ohm from the gate to ground. It keeps the solenoid off at startup.
+9. ESP32 GND to the ground rail.
 
-Commands:
+The ESP32 runs on USB power. Never connect 12 V to it. A second solenoid gets its own copy of the circuit on GPIO 13.
 
-| Command | What it does |
+## 13. Load the code
+
+1. In VS Code, install the pioarduino IDE extension.
+2. Open [`firmware/punch_test/`](firmware/punch_test/).
+3. In the status bar, pick `esp32dev`, or `esp32-s3` for S3 boards.
+4. Upload, then open the Serial Monitor.
+
+## 14. Fire with the electronics
+
+Lay cardstock under the die and type a command:
+
+| Command | Does |
 | --- | --- |
-| `f 25` | Fires one 25 ms pulse. |
-| `f 25 2` | Fires one 25 ms pulse on solenoid 2. |
-| `r 20 25 500` | Fires 20 pulses of 25 ms, one every 500 ms. |
-| `w 5 40 5` | Each press of the button labeled BOOT on the ESP32 fires the next pulse length: 5 ms, then 10, up to 40. |
-| `s` | Stops a run. |
+| `f 25` | One 25 ms pulse |
+| `f 25 2` | One 25 ms pulse on solenoid 2 |
+| `r 20 25 500` | 20 pulses of 25 ms, one every 500 ms |
+| `w 5 40 5` | Each press of the BOOT button fires the next length: 5, 10, up to 40 ms |
+| `s` | Stop |
 
-The code never fires a pulse longer than 100 ms. It also keeps each solenoid off for at least 3 times as long as it was on, so the coil can't overheat.
+Pulses are capped at 100 ms, and the coil rests at least 3 times as long as each pulse.
 
 Now run the [test plan](test-plan.md).
 
 ## If something goes wrong
 
-| What you see | What to do |
+| Problem | Fix |
 | --- | --- |
-| Nothing happens when you fire. | Check that the adapter has power and the MOSFET pins are in the right order. Check the wire from the ESP32's ground to the ground rail. |
-| The adapter cuts out when you fire. | Unplug it. The diode is probably in backwards. |
-| The solenoid stays on. | Check the 10k ohm resistor from the gate to ground, and the MOSFET pins. |
-| The plunger sticks partway up. | Loosen the table screws and move the table until the plunger slides freely.  |
-| The stylus doesn't reach the paper. | Turn the coupler a quarter turn down on the push rod, then fire again. Don't go past one turn: the top of the coupler would hit the table. |
-| The paper drags under the arm. | Slip a sheet of printer paper between the arm and the tower (step 6). |
-| The paper tears. | Turn the coupler a quarter turn up, or smooth the tip more. |
-| Dots are faint. | Turn the coupler a quarter turn down, or use a longer pulse. |
-| Dots are off center, or one side is flat. | Loosen the arm screws, push the plunger up, and slide the arm until the tip is in the middle of the die hole. |
-| The stylus tip flattens or snaps. | Print another coupler. |
-| Dots get fainter during a session. | Tighten the arm screws and the two screws in the back wall. A worn tip makes faint dots: print another coupler. |
+| Nothing fires | Check adapter power, MOSFET pin order, and the ESP32 ground wire. |
+| Adapter cuts out | The diode is backwards. |
+| Solenoid stays on | Check the 10k resistor and MOSFET pins. |
+| Plunger sticks | Try a looser guide. If it only sticks with the pin clamped, loosen the back screws, hold the plunger up, and retighten. |
+| Pin doesn't reach the paper | Check the rod's nut is level with its end, then raise the jack. |
+| Pin slides in the coupler | Tighten the clamp screw slightly. |
+| Paper tears | Check the tip enters the middle of the die hole, then lower the pin a quarter turn. |
+| Dots off center | Loosen the carrier screws, hold the plunger up, retighten. |
+| Dots fade during a session | Tighten the carrier screws, lock nut and back screws. |
+| Coupler cracks | Use the spare, and tighten the clamp gently. |
+| A part splits along its layers | Reprint in plain PLA or PETG. |
 
 ## Change the model
 
-The model is [`cad/punch_rig_020.scad`](cad/punch_rig_020.scad), in OpenSCAD. After you change it:
-1. Open each file in `print/` with OpenSCAD and export its STL, or run `openscad -o print/frame.stl print/frame.scad` for each part.
-2. Slice the plate again.
-3. Run `python3 tools/print_check.py` from the top of the repository. It must end with PRINT CHECK PASSED.
-4. Run `python3 tools/build_rig_parts.py` to update the 3D viewer.
+The model is [`cad/punch_rig_030.scad`](cad/punch_rig_030.scad). After changing it, export the STLs in `print/`, rebuild `all_parts.stl`, and run `python3 tools/print_check.py` and `python3 tools/build_guide_images.py`.
