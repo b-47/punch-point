@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Punch Point six-solenoid head: 3D view</title>
+<style>
+:root { --bg: #ffffff; --ink: #1b1f24; --muted: #59636e; --rule: #d6dbe0; --scene: #eef1f4; --on: #1f5f8b; --on-ink: #ffffff; --link: #1f5f8b; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #111418; --ink: #e3e7eb; --muted: #9aa5b0; --rule: #39434d; --scene: #1a2027; --on: #8cc0e3; --on-ink: #10161c; --link: #8cc0e3; color-scheme: dark; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 40px; }
+h1 { font-size: 1.6rem; margin: 0 0 6px; }
+p { margin: 0 0 14px; max-width: 70ch; }
+a { color: var(--link); }
+#stage { position: relative; width: 100%; height: min(64vh, 640px); min-height: 320px; background: var(--scene); border-radius: 6px; overflow: hidden; }
+#stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+form { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin: 14px 0; }
+label { display: grid; gap: 4px; font-size: .9rem; }
+input { font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--muted); border-radius: 4px; padding: 7px 9px; width: 11em; }
+button { font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--muted); border-radius: 4px; padding: 7px 12px; cursor: pointer; }
+button.main, button[aria-pressed="true"] { background: var(--on); border-color: var(--on); color: var(--on-ink); }
+button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+#now { color: var(--muted); min-height: 1.5em; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Six-solenoid head</h1>
+  <p>Six solenoids push six levers. The levers lift six steel pins, and the pins press one braille cell into the paper.
+    Drag to turn the model. Scroll or pinch to zoom.</p>
+  <div id="stage"><canvas id="scene" role="img" aria-label="3D model of the head: six solenoids in a ring, six levers, and a bar across the paper that holds the die."></canvas></div>
+  <form id="form">
+    <label>Word to emboss<input id="word" value="punch" maxlength="10" autocomplete="off" spellcheck="false"></label>
+    <button class="main" type="submit">Emboss the word</button>
+    <button type="button" id="pause" aria-pressed="false">Pause</button>
+    <button type="button" id="cut" aria-pressed="false">Cut it open</button>
+    <button type="button" id="die" aria-pressed="false">Hide the die bar</button>
+  </form>
+  <p id="now" role="status"></p>
+  <p>The animation runs much slower than the real head. <a href="https://github.com/b-47/punch-point/blob/main/docs/design.md">How the head works</a></p>
+</main>
+<script src="../vendor/three.min.js"></script>
+<script src="../vendor/OrbitControls.js"></script>
+<script src="head.js"></script>
+<script>
+(() => {
+  const D = window.HEAD, P = D.p, RAD = Math.PI / 180;
+  const LETTERS = { a: '1', b: '12', c: '14', d: '145', e: '15', f: '124', g: '1245', h: '125', i: '24', j: '245', k: '13', l: '123',
+    m: '134', n: '1345', o: '135', p: '1234', q: '12345', r: '1235', s: '234', t: '2345', u: '136', v: '1236', w: '2456', x: '1346',
+    y: '13456', z: '1356', ' ': '' };
+  const $ = (id) => document.getElementById(id);
+  const canvas = $('scene'), stage = $('stage');
+
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.localClippingEnabled = true;
+  const scene = new THREE.Scene();
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8a94a0, 0.82));
+  const sun = new THREE.DirectionalLight(0xffffff, 0.42);
+  sun.position.set(120, -160, 140);
+  scene.add(sun);
+  const WHOLE = [118, -212, 122], SIDE = [0, -245, -14];        // where the camera starts, and where it goes for the cut view
+  const camera = new THREE.PerspectiveCamera(28, 1, 5, 2000);
+  camera.up.set(0, 0, 1);
+  camera.position.set(...WHOLE);
+  const controls = new THREE.OrbitControls(camera, canvas);
+  controls.target.set(0, 0, -24);
+  controls.update();
+
+  // ---- the parts ----
+  const bytes = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0)).buffer;
+  const geoms = D.geom.map((g) => {
+    const q = new Int16Array(bytes(g.v)), v = new Float32Array(q.length);
+    for (let i = 0; i < q.length; i++) v[i] = q[i] * D.unit;
+    let b = new THREE.BufferGeometry();
+    b.setAttribute('position', new THREE.BufferAttribute(v, 3));
+    b.setIndex(new THREE.BufferAttribute(g.wide ? new Uint32Array(bytes(g.f)) : new Uint16Array(bytes(g.f)), 1));
+    b = b.toNonIndexed();
+    b.computeVertexNormals();
+    return b;
+  });
+  const knife = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  const mats = {};
+  for (const [kind, colour] of Object.entries(D.colours)) mats[kind] = new THREE.MeshLambertMaterial({ color: colour, side: THREE.DoubleSide });
+  const LEVER = new Set(['lever', 'finger', 'axle']), PLUNGER = new Set(['plunger', 'rod', 'clip', 'rubber', 'acorn']);
+  const stations = {};
+  for (const [d, [x, y, a]] of Object.entries(D.dots)) {
+    // a frame per dot: x outward from the pin, so a lever turns about its own y axis
+    const root = new THREE.Group();
+    root.position.set(x, y, 0);
+    root.rotation.z = a * RAD;
+    const lever = new THREE.Group(), leverIn = new THREE.Group();
+    lever.position.set(P.ARM, 0, P.AXLE_Z);
+    leverIn.position.set(-P.ARM, 0, -P.AXLE_Z);
+    lever.add(leverIn);
+    const plunger = new THREE.Group(), pin = new THREE.Group();
+    root.add(lever, plunger, pin);
+    root.updateMatrixWorld(true);
+    scene.add(root);
+    stations[d] = { root, lever, leverIn, plunger, pin, theta: P.SWING };
+  }
+  const bar = new THREE.Group();
+  scene.add(bar);
+  for (const it of D.items) {
+    const m = new THREE.Mesh(geoms[it.g], mats[it.k]), e = it.m;
+    m.matrixAutoUpdate = false;
+    m.matrix.set(e[0], e[3], e[6], e[9], e[1], e[4], e[7], e[10], e[2], e[5], e[8], e[11], 0, 0, 0, 1);
+    const st = stations[it.d];
+    const group = !st ? null : LEVER.has(it.k) ? st.leverIn : PLUNGER.has(it.k) ? st.plunger : it.k === 'pin' ? st.pin : null;
+    if (group) { m.matrix.premultiply(new THREE.Matrix4().copy(st.root.matrixWorld).invert()); group.add(m); }
+    else if (it.k === 'die_bar' || (it.k === 'screw' && !it.d)) bar.add(m);
+    else scene.add(m);
+  }
+
+  // ---- how one lever moves its pin and follows its plunger (same formulas as cad/params.py) ----
+  const footAt = (t) => t > 1e-4 ? P.AXLE_Z + (P.PIN_D / 2 + P.AXLE_DROP) / Math.cos(t * RAD) - (P.ARM - P.PIN_D / 2) * Math.tan(t * RAD) : -P.BLOCK_T;
+  const crownAt = (t) => P.ROD_ARM * Math.tan((t - P.SWING / 2) * RAD);
+  function pose(st, theta) {
+    st.lever.rotation.y = -theta * RAD;
+    st.pin.position.z = footAt(theta) + P.BLOCK_T;
+    st.plunger.position.x = crownAt(theta) - crownAt(0);
+  }
+
+  // ---- the paper: a strip that moves one cell to the left after each strike ----
+  const strip = new THREE.Group();
+  const T = 0.25, LEN = 130;
+  const sheet = new THREE.Mesh(new THREE.BoxGeometry(LEN, P.STRIP_W, T), mats.paper);
+  strip.add(sheet);
+  scene.add(strip);
+  const dome = new THREE.SphereGeometry(0.95, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2);
+  dome.rotateX(Math.PI / 2);
+  const marks = new THREE.Group();
+  strip.add(marks);
+
+  let cells = [], at = 0, clock = 0, playing = false, paused = false, made = -1, fresh = [];
+  const T_UP = 0.35, T_HOLD = 0.35, T_DOWN = 0.3, T_MOVE = 0.45, T_CELL = T_UP + T_HOLD + T_DOWN + T_MOVE;
+  function begin(word) {
+    const clean = [...word.toLowerCase()].filter((c) => c in LETTERS);
+    if (!clean.join('').trim()) { $('now').textContent = 'Type at least one letter, a to z.'; return; }
+    cells = clean; at = 0; clock = 0; playing = true; made = -1; fresh = [];
+    marks.clear();
+    setPaused(false);
+    say();
+  }
+  function say() {
+    const c = cells[at], dots = LETTERS[c];
+    $('now').textContent = !dots ? 'Space: no dots.' : 'Letter ' + c + ': ' + (dots.length > 1 ? 'dots ' : 'dot ') + [...dots].join(', ') + '.';
+  }
+  function setPaused(on) { paused = on; $('pause').setAttribute('aria-pressed', on); }
+
+  function step(dt) {
+    let up = 0, move = 0;
+    if (playing) {
+      if (!paused) clock += dt;
+      if (clock >= T_CELL) {
+        clock = 0; at++;
+        if (at >= cells.length) { playing = false; at = cells.length; $('now').textContent = 'Done.'; }
+        else say();
+      }
+      const dots = playing ? LETTERS[cells[at]] : '';
+      if (playing) {
+        if (clock < T_UP) up = (clock / T_UP) ** 2;
+        else if (clock < T_UP + T_HOLD) up = 1;
+        else if (clock < T_UP + T_HOLD + T_DOWN) up = 1 - ((clock - T_UP - T_HOLD) / T_DOWN) ** 2;
+        else move = (clock - T_UP - T_HOLD - T_DOWN) / T_MOVE;
+        if (made !== at) {                               // the dots this strike will leave
+          made = at;
+          fresh = [...dots].map((d) => {
+            const m = new THREE.Mesh(dome, mats.paper);
+            m.position.set(D.dots[d][0] + at * P.CELL_X, D.dots[d][1], T / 2);
+            m.scale.z = 1e-3;
+            marks.add(m);
+            return m;
+          });
+        }
+      }
+      for (const [d, st] of Object.entries(stations)) pose(st, P.SWING * (1 - (dots.includes(d) ? up : 0)));
+    }
+    // the pins lift the paper to the die, then press the dots into the cups
+    const tip = P.TIP_UP + footAt(P.SWING * (1 - up)) + P.BLOCK_T, lift = Math.min(Math.max(tip, 0), P.DIE_GAP - T);
+    const deep = Math.max(tip - lift, 0) / (P.TIP_UP - P.DIE_GAP + T);
+    for (const m of fresh) m.scale.z = Math.max(m.scale.z, 0.55 * Math.min(deep, 1));
+    const shift = at + move * move * (3 - 2 * move);
+    strip.position.set(-shift * P.CELL_X, 0, T / 2 + (fresh.length ? lift : 0));
+    sheet.position.x = LEN / 2 - 45;
+  }
+
+  function resize() {
+    const w = stage.clientWidth, h = stage.clientHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.fov = w < h ? 40 : 28;
+    camera.updateProjectionMatrix();
+  }
+  new ResizeObserver(resize).observe(stage);
+  resize();
+
+  $('form').addEventListener('submit', (e) => { e.preventDefault(); begin($('word').value); });
+  $('pause').addEventListener('click', () => setPaused(!paused));
+  $('cut').addEventListener('click', (e) => {
+    const on = e.target.getAttribute('aria-pressed') !== 'true';
+    e.target.setAttribute('aria-pressed', on);
+    for (const m of Object.values(mats)) { m.clippingPlanes = on ? [knife] : []; m.needsUpdate = true; }
+    camera.position.set(...(on ? SIDE : WHOLE));
+    controls.target.set(0, 0, -24);
+    controls.update();
+  });
+  $('die').addEventListener('click', (e) => {
+    bar.visible = !bar.visible;
+    e.target.setAttribute('aria-pressed', !bar.visible);
+  });
+
+  for (const st of Object.values(stations)) pose(st, P.SWING);
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { begin($('word').value); }
+  let last = performance.now();
+  (function frame(now) {
+    step(Math.min((now - last) / 1000, 0.05) || 0);
+    last = now;
+    renderer.render(scene, camera);
+    requestAnimationFrame(frame);
+  })(last);
+})();
+</script>
+</body>
+</html>
