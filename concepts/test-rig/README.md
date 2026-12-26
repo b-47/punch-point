@@ -14,7 +14,9 @@ Embosses one braille dot at a time, to test force, settings and speed before we 
 | File | What it is |
 | --- | --- |
 | `print/all_parts.stl` | Every printed part on one plate, for any slicer |
-| `print/v030_*_coreone.3mf` | The same parts, sliced for a Prusa Core One |
-| `cad/punch_rig_030.scad` | The model, in OpenSCAD. Older versions are in `cad/iterations/`. |
+| `print/reprint_033.stl` | Only the parts that changed since version 031 |
+| `print/die_parts.stl` | Only the die parts, for a rig with version 032's table and guides |
+| `print/v033_*_coreone.3mf` | The same parts, sliced for a Prusa Core One |
+| `cad/punch_rig_033.scad` | The model, in OpenSCAD. Older versions are in `cad/iterations/`. |
 | `firmware/punch_test/` | ESP32 code that fires the solenoid |
 | `test-log.csv` | Blank sheet for results |

@@ -15,9 +15,9 @@ RIG = ROOT / "concepts" / "test-rig"
 MODEL = sorted((RIG / "cad").glob("punch_rig_*.scad"))[-1]
 # part name: OpenSCAD call. The moving parts take the lift L (at rest here); the viewer moves them.
 PARTS = {
-    "frame": "frame();", "table": "table();", "table_screw": "table_screw();", "thumb_nut": "table_thumb_nut();",
-    "guide": "guide();", "carrier": "carrier();", "die_screw": "die_screw();", "die_nuts": "die_nuts();",
-    "carrier_screws": "carrier_screws();",
+    "frame": "frame();", "table": "table();", "table_screw": "table_screw();", "table_nut": "table_nut();",
+    "guide": "guide();", "die_clip": "die_clip_in();",
+    "die_screw": "die_screw();", "die_nuts": "die_nuts();", "nut_lock": "nut_lock_on();",
     "back_screws": "back_screws();", "jack": "jack();", "jack_knob": "jack_knob();",
     "sol_frame": "sol_frame();", "sol_coil": "sol_coil();", "stop_sleeve": "stop_sleeve();", "rubber_washer": "rubber_washer();",
     "plunger": "plunger(L);", "spring": "spring(L);", "coupler": "translate([0, 0, rod_top(L)]) coupler();",

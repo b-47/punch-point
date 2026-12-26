@@ -1,4 +1,4 @@
-// Every printed part of the test rig, version 030, on one plate, for slicing in any slicer.
+// Every printed part of the test rig, version 033, on one plate, for slicing in any slicer.
 // It fits a 180 x 180 mm bed. In Bambu Studio, right-click the plate and choose
 // "Split to objects" if you want to change settings for one part.
 //
@@ -13,14 +13,15 @@
 //   Filament ............ normal PLA: the Bambu PLA Basic or Generic PLA profile as it is.
 //                         Silk PLA: use the Generic PLA Silk profile. Silk is weaker between
 //                         layers, so keep it hotter and slower, as that profile is.
-// Plastic: about 45 g. Its pieces:
-//   frame, table, die carrier, fence shims (2.5, 5, 10 mm),
-//   2 couplers (one spare), 3 pin guides (1.7, 1.8, 1.9 mm: 1, 2 or 3 grooves),
+// Plastic: about 46 g. Its 19 pieces:
+//   frame, table,
+//   the coupler, 4 pin guides (1.5, 1.55, 1.6, 1.65 mm: 1 to 4 grooves),
 //   2 stop sleeves (3.5 mm for use on the rubber washer, 4.5 mm without it),
-//   2 carrier washers, the jack knob and the thumb nut.
+//   2 washers (1 mm, back screws), the jack knob,
+//   4 die clips (14, 16, 18 for the screw head; 10 for a die cap) and 3 printed die caps.
 // Rebuild after changing the model: export each part's STL first, then this file.
+// tools/print_check.py fails if any two pieces touch. The fence shims (shims.stl) are left off for now.
 translate([18, 82.9, 0])         import("frame.stl");         // 48 x 95
 translate([56 + 25, 16, 0])      import("table.stl");         // 45 x 32
-translate([56 + 15, 40 + 8, 0])  import("carrier.stl");       // 30 x 16
-translate([56, 64, 0])           import("shims.stl");         // 38 x 40
-translate([4.9, 105 + 12, 0])    import("small_parts.stl");   // 78 x 34
+translate([6, 107 + 12.5, 0])    import("small_parts.stl");   // 59 x 35
+translate([74.8, 69.3, 0])       import("die_parts.stl");     // 50 x 31

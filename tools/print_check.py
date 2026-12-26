@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Check that every test rig part prints cleanly, without supports.
 
-    python3 tools/print_check.py
+    python3 tools/print_check.py [print folder]
 
-Each STL in concepts/test-rig/print/ is sliced layer by layer in print orientation.
+Each STL in the print folder (concepts/test-rig/print/ unless another is given) is sliced layer by layer in print orientation.
 A part fails on material over thin air (only overhangs of 1.2 mm or less, slopes no
 flatter than about 51 degrees, and bridges that land on material at both ends pass),
 on slivers narrower than one 0.4 mm line, on loose specks, and on how it stands on the
-bed (centre of mass over the first layer, nothing tall on a narrow base).
+bed (centre of mass over the first layer, nothing tall on a narrow base). A plate fails
+when it has more or fewer separate pieces than it should, or two pieces stand closer than
+2 mm.
 
 It also reads the plate's G-code and fails unless it has the walls the rig needs and a
 brim that actually prints.
@@ -23,7 +25,7 @@ import numpy as np
 import trimesh
 
 ROOT = Path(__file__).resolve().parent.parent
-PRINT = ROOT / "concepts" / "test-rig" / "print"
+PRINT = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT / "concepts" / "test-rig" / "print"
 
 LAYER = 0.2
 OVERHANG_OK = 1.2      # mm a layer may reach past the one below
@@ -34,6 +36,11 @@ SLENDER_MAX = 4.0      # height / narrowest width of the first layer
 ISLAND_MIN = 6.0       # mm2: a first-layer island smaller than this gets knocked off
 FUSE_W = 0.3           # mm: an opening narrower than this fuses shut when printed
 THIN_W = 1.0           # mm: material narrower than this prints as 1 or 2 lines: fine for a lip, weak for a stop
+# Separate pieces in each plate STL. Version 030's small parts were laid out too close, and two
+# couplers' fins and a washer were fused to other parts. Pieces must also stand GAP_MIN apart.
+PIECES = {"frame": 1, "table": 1, "shims": 3, "small_parts": 10, "die_parts": 8, "reprint_033": 7, "all_parts": 20,
+          "head_frame": 2, "head_parts": 13, "head_dies": 3}
+GAP_MIN = 2.0          # mm between the outlines of two pieces, seen from above
 
 
 def _layers(mesh):
@@ -186,6 +193,24 @@ def summarize(hits):
     return [f"z {z0}-{z1}, up to {a} mm2, around x {k[0]} to {k[2]}, y {k[1]} to {k[3]}" for k, (z0, z1, a) in groups.items()]
 
 
+def pieces(mesh, name):
+    """Fails when a plate has more or fewer separate pieces than it should (two fused, or one
+    missing), or when two pieces stand closer than GAP_MIN, seen from above."""
+    import itertools
+    import shapely
+    bodies = [b for b in mesh.split(only_watertight=False) if abs(b.volume) >= 10]
+    bad = []
+    if name in PIECES and len(bodies) != PIECES[name]:
+        bad.append(f"{len(bodies)} separate pieces, should be {PIECES[name]}: some are fused or missing")
+    outlines = [shapely.MultiPoint(b.vertices[:, :2]).convex_hull for b in bodies]
+    for i, j in itertools.combinations(range(len(bodies)), 2):
+        gap = outlines[i].distance(outlines[j])
+        if gap < GAP_MIN:
+            bad.append(f"pieces at {np.round(bodies[i].bounds[0][:2], 1).tolist()} and "
+                       f"{np.round(bodies[j].bounds[0][:2], 1).tolist()} are {gap:.1f} mm apart")
+    return bad
+
+
 def check(path):
     m = trimesh.load(path)
     m.apply_translation([0, 0, -m.bounds[0][2]])      # print orientation, sitting on the bed
@@ -195,7 +220,7 @@ def check(path):
     notes = stance_warn + [f"would fuse shut: {x}" for x in summarize(fused)] + \
         [f"under {THIN_W} mm wide: {x}" for x in summarize(thin)]
     return dict(name=Path(path).stem, watertight=bool(m.is_watertight), specks=specks,
-                stance=stance_bad, notes=notes, print=printability(m))
+                stance=stance_bad + pieces(m, Path(path).stem), notes=notes, print=printability(m))
 
 
 # What the plate's G-code must say: the walls, and a brim that is really there.
@@ -207,8 +232,15 @@ STOCK_PLATES = set()
 # Plates sliced on Balanced with the prusa-slice --strong walls. On 2026-11-07 Bryan asked for a
 # stronger full reprint in PLA (the MK4-printed frame split along its layers), then for a lighter
 # rig: since version 026 it prints as a frame plate, printed once, and a plate of the parts that
-# change. Since version 027 it is sliced for silk PLA (the Generic PLA Silk profile: 225 C, 7.5 mm3/s).
-STRONG_PLATES = {"v030_frame_coreone", "v030_parts_coreone"}
+# change. Versions 027 to 031 were sliced for silk PLA; since 032, plain PLA (Bryan dropped silk: it strings).
+# v033_reprint is what changed since 031: the table, the guides and the die parts. v033_die is the
+# die parts alone, for a rig that already has 032's table and guides.
+STRONG_PLATES = {"v033_frame_coreone", "v033_reprint_coreone", "v033_all_coreone", "v033_die_coreone"}
+# The six-solenoid head's bench prototype (concepts/six-solenoid-head/print), same settings. Its dies
+# print at 0.1 mm layers, so their shallow cups aren't three coarse steps.
+HEAD_FINE = {"v004_head_dies_coreone"}
+HEAD_PLATES = {"v004_head_frame_coreone", "v004_head_parts_coreone"} | HEAD_FINE
+STRONG_PLATES |= HEAD_PLATES
 
 
 def gcode_audit(path):
@@ -219,8 +251,8 @@ def gcode_audit(path):
     text = path.read_text(errors="replace")
     conf = dict(re.findall(r"^; (\w+) = (.*)$", text, re.M))
     if path.stem in STRONG_PLATES:
-        want = {"layer_height": "0.2", "perimeters": "4", "top_solid_layers": "5", "bottom_solid_layers": "5",
-                "fill_density": "25%", "fill_pattern": "gyroid"}
+        want = {"layer_height": "0.1" if path.stem in HEAD_FINE else "0.2", "perimeters": "4",
+                "top_solid_layers": "5", "bottom_solid_layers": "5", "fill_density": "25%", "fill_pattern": "gyroid"}
         bad = [f"{k} is {conf.get(k, 'missing')}, should be {v} (Balanced, strong walls)" for k, v in want.items() if conf.get(k) != v]
     elif path.stem in STOCK_PLATES:
         want = {"layer_height": "0.2", "perimeters": "2", "top_solid_layers": "5", "bottom_solid_layers": "3",
@@ -255,7 +287,8 @@ def main():
             for n in r["notes"]:
                 print(f"  note: {n}")
     # one G-code file per plate: the *_plate* files, and every named plate above even if missing
-    plates = set(PRINT.glob("*_plate*.gcode")) | {PRINT / f"{p}.gcode" for p in STOCK_PLATES | STRONG_PLATES}
+    named = HEAD_PLATES if PRINT.parent.name == "six-solenoid-head" else (STOCK_PLATES | STRONG_PLATES) - HEAD_PLATES
+    plates = set(PRINT.glob("*_plate*.gcode")) | {PRINT / f"{p}.gcode" for p in named}
     for plate in sorted(plates) or [PRINT / "rig_plate.gcode"]:
         g = gcode_audit(plate)
         ok &= not g

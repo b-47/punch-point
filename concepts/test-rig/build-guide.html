@@ -26,10 +26,11 @@ a { color: var(--link); }
 <main>
 <h1>Build the punch test rig</h1>
 <p>About 2 hours of printing and 1 hour of assembly. Then run the <a href="https://github.com/b-47/punch-point/blob/main/concepts/test-rig/test-plan.md">test plan</a>.</p>
-<p><img alt="The finished rig: a blue frame holds the solenoid upright. The paper table sits under the top jaw, and an orange carrier on the jaw holds the die." src="media/build/12-finished.png" /></p>
+<p><img alt="The finished rig: a blue frame holds the solenoid upright. The paper table sits under the top jaw, and the die screw hangs through the jaw, held under the jaw by a printed clip." src="media/build/12-finished.png" /></p>
 <h2>What you need</h2>
 <h3>Printed parts</h3>
 <p><a href="https://github.com/b-47/punch-point/tree/main/concepts/test-rig/print/all_parts.stl"><code>print/all_parts.stl</code></a> is every part on one plate, about 45 g. Each part already lies the way it must print. Don't rotate them.</p>
+<p>If you built version 031, print only <a href="https://github.com/b-47/punch-point/tree/main/concepts/test-rig/print/reprint_033.stl"><code>print/reprint_033.stl</code></a>: the new table, the pin guides, the 16 die clip and the nut lock, about 8 g. The other die clips and the die caps are in <a href="https://github.com/b-47/punch-point/tree/main/concepts/test-rig/print/die_parts.stl"><code>print/die_parts.stl</code></a>, for when you need them.</p>
 <table>
 <thead>
 <tr>
@@ -60,18 +61,24 @@ a { color: var(--link); }
 </tr>
 <tr>
 <td>Filament</td>
-<td>PLA. Silk PLA works but is weaker between layers.</td>
+<td>PLA</td>
 </tr>
 </tbody>
 </table>
-<p>For a Prusa Core One, <code>v030_frame_coreone.3mf</code> and <code>v030_parts_coreone.3mf</code> are already sliced.</p>
+<p>Sliced for PLA on a Prusa Core One:</p>
+<ul>
+<li><code>v033_all_coreone.3mf</code>: 46 g, 2 h 8 min</li>
+<li><code>v033_frame_coreone.3mf</code>: 30 g, 1 h 12 min</li>
+<li><code>v033_reprint_coreone.3mf</code>: 9 g, 28 min</li>
+<li><code>v033_die_coreone.3mf</code>: 6 g, 29 min</li>
+</ul>
 <h3>Hardware</h3>
 <ul>
-<li>1 steel dowel pin, 1.5 x 16 mm</li>
-<li>5 M3 x 16 screws: jack, table, two carrier screws, clamp</li>
+<li>1 steel dowel pin, 1.5 x 16 mm, one end rounded</li>
+<li>3 M3 x 16 screws: jack, table, clamp</li>
 <li>1 M3 x 20 screw: the die</li>
 <li>2 M3 x 6 screws: back screws into the solenoid</li>
-<li>8 M3 nuts</li>
+<li>6 M3 nuts</li>
 <li>1 JF-0826B 12 V solenoid. Keep the rubber washer that comes on its push rod.</li>
 </ul>
 <p>Electronics:</p>
@@ -85,92 +92,105 @@ a { color: var(--link); }
 <li>Breadboard and jumper wires</li>
 </ul>
 <h3>Tools</h3>
-<p>2.5 mm hex driver, calipers, small pliers, a drill, and 400 and 1000 grit sandpaper.</p>
+<p>2.5 mm hex driver, calipers and small pliers.</p>
 <h2>1. Prepare the prints</h2>
 <ol>
 <li>Look through each pin guide. If a string of plastic crosses the hole, push it out with the pin.</li>
-<li>Drop an M3 nut into the slot on top of each coupler.</li>
+<li>Push the pin down through the round hole on top of the coupler. One thin printed layer closes its bottom; the pin breaks through it.</li>
+<li>Drop an M3 nut, a corner down, into the slot on top of the coupler.</li>
 <li>Press the knob onto an M3 x 16 head until it bottoms out. This is the jack screw.</li>
-<li>Press an M3 nut into the thumb nut.</li>
 </ol>
-<h2>2. Round the pin's end</h2>
-<p><img alt="Left, a dowel pin as bought. Right, the same pin with one end rounded." src="media/build/1-pin.png" /></p>
-<ol>
-<li>Measure the pin's width and write it down.</li>
-<li>Wearing safety glasses, chuck the pin in a drill with 3 mm sticking out.</li>
-<li>With the drill running slowly, sand the end into a dome with 400 grit, then polish with 1000 grit.</li>
-</ol>
-<p>A fingernail should catch on nothing. Pressed into cardstock on a mouse pad, it should leave a round dent, not a cut.</p>
-<h2>3. Put the nuts in the frame</h2>
-<p><img alt="Three nuts going into slots on the front of the frame." src="media/build/3-frame-nuts.png" /></p>
-<p>Push an M3 nut into each of the two slots in the top jaw and the one in the shelf. Each nut's hole should line up with its screw hole.</p>
-<h2>4. Fit the jack screw</h2>
+<h2>2. Put the nut in the frame</h2>
+<p><img alt="A nut going into the slot on the front of the shelf." src="media/build/3-frame-nuts.png" /></p>
+<p>Push an M3 nut into the slot in the shelf. Its hole should line up with the screw hole. The two slots in the top jaw stay empty.</p>
+<h2>3. Fit the jack screw</h2>
 <p><img alt="The jack screw going up through the shelf from below." src="media/build/4-jack.png" /></p>
 <p>Screw the jack screw up through the shelf, knob down, until its tip stands 2 mm above the shelf. That is the middle of its travel.</p>
-<h2>5. Put the coupler on the push rod</h2>
-<p><img alt="The coupler sliding onto the nut on the push rod." src="media/build/5-coupler.png" /></p>
+<h2>4. Put the coupler on the push rod</h2>
+<p><img alt="A nut going into the slot in the coupler's side, and the coupler going down onto the push rod." src="media/build/5-coupler.png" /></p>
 <ol>
 <li>Unscrew the acorn nut and rubber washer from the push rod. Hold the plunger so it doesn't slide out.</li>
 <li>Put the rubber washer back on, then the 3.5 mm stop sleeve. Without the washer, use the 4.5 mm sleeve.</li>
-<li>Screw an M3 nut onto the push rod until the rod's end is level with the nut's top. It must not sit below the nut.</li>
-<li>Thread the clamp screw (M3 x 16) into the coupler's end hole and through its nut. Stop before the tip reaches the round hole on top.</li>
-<li>Slide the coupler onto the nut, open side first.</li>
+<li>Push an M3 nut into the slot in the side of the coupler, as far as it goes.</li>
+<li>Thread the clamp screw (M3 x 16) into the coupler's front hole and through its nut. Stop before the tip reaches the round hole on top.</li>
+<li>Hold the plunger by its bottom end and screw the coupler onto the push rod until it stops. Don't force it.</li>
+<li>Turn the coupler back at least a quarter turn, until the fin on its back points to the solenoid's side with two threaded holes. It should now rock very slightly on the rod, about 0.2 mm.</li>
 </ol>
-<h2>6. Fit the solenoid</h2>
+<h2>5. Fit the solenoid</h2>
 <p><img alt="The solenoid sliding into the frame from the front." src="media/build/6-slide-in.png" /></p>
 <ol>
 <li>Slide the solenoid in from the front, its side with two threaded holes toward the back plate. The clamp screw points forward.</li>
 <li>Guide the fin on the back of the coupler between the two ribs on the back plate.</li>
 <li>Push it back until it touches the back plate.</li>
 </ol>
-<p><img alt="Two screws going through the back plate into the solenoid." src="media/build/7-back-screws.png" /></p>
+<p><img alt="Two screws, each with a printed washer, going through the back plate into the solenoid." src="media/build/7-back-screws.png" /></p>
 <ol start="4">
-<li>Two of the four slots in the back plate line up with the solenoid's holes. Put an M3 x 6 through each.</li>
+<li>Two of the four slots in the back plate line up with the solenoid's holes. Put an M3 x 6 through each, with a 1 mm printed washer under its head.</li>
 <li>Press the solenoid down onto the jack screw and tighten the two screws. Don't use longer screws: they can reach the coil.</li>
 <li>Push the plunger up and let go. It should travel about 7 mm and drop back.</li>
 </ol>
-<h2>7. Fit the table</h2>
-<p><img alt="The table sliding in from the left." src="media/build/8-table.png" /></p>
+<h2>6. Fit the table</h2>
 <ol>
-<li>Drop the table screw (M3 x 16) head first into the pocket in the key under the table.</li>
-<li>Slide the table in from the left until it stops on the upright.</li>
-<li>Tighten the thumb nut onto the screw.</li>
+<li>Pick the tightest guide the pin slides through by its own weight. Its grooves give its size: one for 1.5 mm, up to four for 1.65 mm.</li>
 </ol>
-<h2>8. Put in the guide and the pin</h2>
+<p><img alt="The table from below. The guide goes up into its hole, and a nut into a slot in the key." src="media/build/8-table-nut.png" /></p>
+<ol start="2">
+<li>From under the table, push the guide up into its hole, narrow end first, until it stops. Its top should sit level with the table or just below it. Each strike pushes it up against that stop, so it can't come out.</li>
+<li>Push an M3 nut into the slot in the back of the key, a corner first, as far as it goes. Don't glue it: the slot keeps it from turning.</li>
+</ol>
+<p><img alt="The table sliding in from the left, and the table screw going in from the right." src="media/build/8-table.png" /></p>
+<ol start="4">
+<li>Slide the table in from the left until it stops on the upright. The groove keeps the nut in.</li>
+<li>From the right, put the table screw (M3 x 16) through the upright into the nut and tighten it until snug.</li>
+</ol>
+<h2>7. Put in the pin</h2>
 <p><img alt="Cutaway: the pin dropping through the jaw and the guide." src="media/build/9-guide.png" /></p>
 <ol>
-<li>Pick the tightest guide the pin falls through by its own weight. If the pin measured over 1.5 mm, start with three grooves (1.9 mm).</li>
-<li>Drop the guide down through the hole in the top jaw into its seat in the table.</li>
-<li>With the plunger at rest, drop the pin in, dome up. It stands on the push rod.</li>
+<li>With the plunger at rest, drop the pin through the hole in the top jaw and the guide, rounded end up. It stands on the push rod.</li>
 </ol>
 <p><img alt="The clamp screw facing the front, with a hex driver going onto it." src="media/build/10-clamp.png" /></p>
-<ol start="4">
+<ol start="2">
 <li>From the front, turn the clamp screw until it stops against the pin, then about an eighth of a turn more. Forcing it can crack the coupler.</li>
-<li>Push the plunger up and let go ten times. The dome should rise out of the guide and drop back each time.<ul>
+<li>Push the plunger up and let go ten times. The rounded end should rise out of the guide and drop back each time.<ul>
 <li>Sticks or drops slowly: use a looser guide.</li>
 <li>Wobbles at the top: use a tighter guide.</li>
 </ul>
 </li>
 </ol>
-<h2>9. Set the pin height</h2>
+<p>To change the guide, loosen the clamp screw, lift the pin out, take out the table screw and slide the table out. Push the guide out from the top with the hex driver.</p>
+<h2>8. Set the pin height</h2>
 <p>The tip should rise about 1 mm above the table at the top of the stroke.</p>
 <ol>
-<li>Hold the plunger up and measure the tip's height with the calipers' depth rod.</li>
+<li>Push the plunger up from below, by its bottom end, until it stops. Measure the tip's height with the calipers' depth rod.</li>
 <li>To change it, loosen the back screws half a turn and turn the jack knob. One turn is 0.5 mm. Clockwise from below raises it.</li>
 <li>Press the solenoid down and retighten the back screws.</li>
 </ol>
-<h2>10. Fit the die</h2>
-<p><img alt="The carrier with the die screw and nuts, above the top jaw." src="media/build/11-carrier.png" /></p>
+<h2>9. Fit the die</h2>
+<p>The die is the hex hole in the head of an M3 x 20. A printed clip holds it: ribs in the clip grip the head, and each strike pushes the head up against the clip.</p>
+<p>Two nuts on top lock the screw. A printed lock between two rails on the clip stops the lower nut turning. The upper nut is tightened hard down onto it, which locks the screw to it. A nut can only loosen by turning, and neither can.</p>
+<p><img alt="The die screw hangs in the jaw's hole. The clip slides onto the jaw from the front. A nut, the nut lock and a second nut go on top." src="media/build/11-die.png" /></p>
 <ol>
-<li>Push an M3 nut into the pocket under the carrier. Screw the M3 x 20 up through it, head down, until about 9 mm of shank shows below. Add a lock nut on top, loosely.</li>
-<li>Lower the die screw into the jaw's hole and set the carrier on the jaw. Put a printed washer on each carrier screw and screw them in loosely.</li>
-<li>Turn the die screw by its head until the head touches the table.</li>
-<li>Hold the plunger up so the pin's tip sits in the die's hex hole. Tighten the carrier screws.</li>
-<li>Lay cardstock under the die. Turn the die screw up until the strip slides under it with a little drag.</li>
-<li>Hold the die's head with pliers and tighten the lock nut.</li>
+<li>Drop the die screw (M3 x 20) head first into the jaw's hole. Its head stands on the table.</li>
+<li>Hold the screw upright by its top end. Slide the 16 clip (the number is on its front) onto the jaw from the front, until it touches the jaw. The screw goes into the slots in its arms, and the head into the ribbed channel underneath.</li>
+<li>Push the screw up by its top end until its head stops against the clip. Spin a nut down onto the clip and tighten it by hand.</li>
+<li>Push the coupler up with a finger so the pin's tip sits in the die's hex hole. Nudge the clip along the jaw, or the screw along its slot, until the pin goes in freely.</li>
+<li>Drop the nut lock over the nut, between the rails. If it doesn't drop on, turn the nut a little tighter until it does.</li>
+<li>Spin the second nut down onto the first and tighten it hard with pliers. The lock holds the first nut, so you need only the one tool.</li>
+<li>Slide a strip of your paper under the die. It should slide with a light drag.<ul>
+<li>Pinched: use the 14 clip.</li>
+<li>Loose, with room to lift: use the 18 clip.</li>
+</ul>
+</li>
 </ol>
-<p>The die hole is 2.5 mm across, so dots come out about 2.5 mm wide. Standard braille dots are about 1.5 mm wide. They need an M3 set screw as the die, which has a 1.5 mm hole. Stores sell M3 set screws only up to about 12 mm long, and this carrier needs one over 20 mm. So standard-size dots need a new carrier for a short set screw.</p>
-<h2>11. First dot by hand</h2>
+<p>To change the clip, take off the top nut, the lock and the lower nut, and pull the clip off to the front.</p>
+<p>The hex hole is 2.5 mm across, so dots come out about 2.5 mm wide and a little six-sided. Standard braille dots are about 1.5 mm wide.</p>
+<h3>Try a printed die</h3>
+<p>The three die caps have round holes of 1.9, 2.1 and 2.3 mm, marked by one to three notches. Start with the 2.1 cap.</p>
+<ol>
+<li>Before step 1, press the cap onto the die screw's head until it bottoms out.</li>
+<li>Use the clip with the wide channel, number 10, instead of the 16.</li>
+</ol>
+<h2>10. First dot by hand</h2>
 <p>Any 12 V supply of 2 A or more works for this. Keep your fingers clear of the pin and die.</p>
 <ol>
 <li>With the supply unplugged, connect one solenoid wire to one side of it.</li>
@@ -179,12 +199,12 @@ a { color: var(--link); }
 <li>Adjust one thing at a time:<ul>
 <li>No dot or faint: raise the pin a quarter turn of the jack knob.</li>
 <li>Torn: lower the pin a quarter turn, or polish the tip more.</li>
-<li>Flat top: raise the die a quarter turn.</li>
+<li>Flat top: raise the pin a quarter turn, or use the clip with the next lower number.</li>
 </ul>
 </li>
 </ol>
 <p>Wait a few seconds between taps. Holding longer only heats the coil.</p>
-<h2>12. Wire the electronics</h2>
+<h2>11. Wire the electronics</h2>
 <p>Unplug the adapter whenever you change a wire.</p>
 <p><img alt="Circuit diagram: the 12 V adapter powers the solenoid through the MOSFET, with the diode across the solenoid. The ESP32 switches the MOSFET." src="media/circuit.svg" /></p>
 <ol>
@@ -199,14 +219,14 @@ a { color: var(--link); }
 <li>ESP32 GND to the ground rail.</li>
 </ol>
 <p>The ESP32 runs on USB power. Never connect 12 V to it. A second solenoid gets its own copy of the circuit on GPIO 13.</p>
-<h2>13. Load the code</h2>
+<h2>12. Load the code</h2>
 <ol>
 <li>In VS Code, install the pioarduino IDE extension.</li>
 <li>Open <a href="https://github.com/b-47/punch-point/tree/main/concepts/test-rig/firmware/punch_test/"><code>firmware/punch_test/</code></a>.</li>
 <li>In the status bar, pick <code>esp32dev</code>, or <code>esp32-s3</code> for S3 boards.</li>
 <li>Upload, then open the Serial Monitor.</li>
 </ol>
-<h2>14. Fire with the electronics</h2>
+<h2>13. Fire with the electronics</h2>
 <p>Lay cardstock under the die and type a command:</p>
 <table>
 <thead>
@@ -225,12 +245,20 @@ a { color: var(--link); }
 <td>One 25 ms pulse on solenoid 2</td>
 </tr>
 <tr>
+<td><code>f 25 12</code></td>
+<td>Solenoids 1 and 2 together</td>
+</tr>
+<tr>
 <td><code>r 20 25 500</code></td>
 <td>20 pulses of 25 ms, one every 500 ms</td>
 </tr>
 <tr>
 <td><code>w 5 40 5</code></td>
 <td>Each press of the BOOT button fires the next length: 5, 10, up to 40 ms</td>
+</tr>
+<tr>
+<td><code>p 50 5</code></td>
+<td>Drive for a 24 V supply: full power for 5 ms, then on half the time. <code>p 100</code> is full power.</td>
 </tr>
 <tr>
 <td><code>s</code></td>
@@ -267,7 +295,7 @@ a { color: var(--link); }
 </tr>
 <tr>
 <td>Pin doesn't reach the paper</td>
-<td>Check the rod's nut is level with its end, then raise the jack.</td>
+<td>Raise the jack.</td>
 </tr>
 <tr>
 <td>Pin slides in the coupler</td>
@@ -279,15 +307,19 @@ a { color: var(--link); }
 </tr>
 <tr>
 <td>Dots off center</td>
-<td>Loosen the carrier screws, hold the plunger up, retighten.</td>
+<td>Loosen the top die nut and lift the lock, hold the plunger up, nudge the clip until the pin goes in freely, then refit the lock and retighten.</td>
 </tr>
 <tr>
 <td>Dots fade during a session</td>
-<td>Tighten the carrier screws, lock nut and back screws.</td>
+<td>Check the back screws are tight and the jack knob hasn't turned.</td>
+</tr>
+<tr>
+<td>Table nut turns</td>
+<td>Push it fully into its slot, a corner first.</td>
 </tr>
 <tr>
 <td>Coupler cracks</td>
-<td>Use the spare, and tighten the clamp gently.</td>
+<td>Reprint it from <code>print/small_parts.stl</code>, and tighten the clamp gently.</td>
 </tr>
 <tr>
 <td>A part splits along its layers</td>
@@ -296,7 +328,7 @@ a { color: var(--link); }
 </tbody>
 </table>
 <h2>Change the model</h2>
-<p>The model is <a href="https://github.com/b-47/punch-point/tree/main/concepts/test-rig/cad/punch_rig_030.scad"><code>cad/punch_rig_030.scad</code></a>. After changing it, export the STLs in <code>print/</code>, rebuild <code>all_parts.stl</code>, and run <code>python3 tools/print_check.py</code> and <code>python3 tools/build_guide_images.py</code>.</p>
+<p>The model is <a href="https://github.com/b-47/punch-point/tree/main/concepts/test-rig/cad/punch_rig_033.scad"><code>cad/punch_rig_033.scad</code></a>. After changing it, export the STLs in <code>print/</code>, rebuild <code>all_parts.stl</code>, and run <code>python3 tools/print_check.py</code> and <code>python3 tools/build_guide_images.py</code>.</p>
 </main>
 </body>
 </html>
