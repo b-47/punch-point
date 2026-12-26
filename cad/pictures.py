@@ -104,7 +104,7 @@ def lever_in(path):
     up = z + P.SILL + 0.6
     shot(items, path, view=(0.18, -1, 0.1), cut=((0, 1, 0), (0, -7.2, 0)), size=(1100, 1000), focus=(x + 6, 0, -46), scale=42,
          lines=[((x + s, q, z - 34), (x + s, q, up)), ((x + s, q, up), (x, q, up)), ((x, q, up), (x, q, z + 1))],
-         labels=[((x + s + 8, q, z - 20), "1  up the channel"), ((x + s + 1, q, up + 4), "2  over the sill"), ((x - 19, q, z - 2), "3  into the seat")])
+         labels=[((x + s + 8, q, z - 20), "1  up the slot"), ((x + s + 1, q, up + 4), "2  over the low wall"), ((x - 19, q, z - 2), "3  into the seat")])
 
 
 def solenoid_in(path):

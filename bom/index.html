@@ -43,15 +43,15 @@ tfoot th, tfoot td { font-weight: 600; border-bottom: none; }
 <body>
 <main>
   <h1>Bill of materials</h1>
-  <p>Quantities are for the two designs: one stylus or six styli. Prices are in US dollars. A price without a store link is an estimate.</p>
+  <p>Parts for one embosser with the six-solenoid head. Prices are in US dollars. A price without a store link is an estimate.</p>
   <div class="wrap">
     <table>
       <thead>
-        <tr><th scope="col">Part</th><th scope="col">Details</th><th scope="col" class="num">Unit cost</th><th scope="col" class="num">One stylus</th><th scope="col" class="num">Six styli</th></tr>
+        <tr><th scope="col">Part</th><th scope="col">Details</th><th scope="col" class="num">Unit cost</th><th scope="col" class="num">Quantity</th><th scope="col" class="num">Cost</th></tr>
       </thead>
       <tbody id="rows"></tbody>
       <tfoot>
-        <tr><th scope="row" colspan="3">Total</th><td class="num" id="totalOne"></td><td class="num" id="totalSix"></td></tr>
+        <tr><th scope="row" colspan="4">Total</th><td class="num" id="total"></td></tr>
       </tfoot>
     </table>
   </div>
@@ -95,11 +95,11 @@ tfoot th, tfoot td { font-weight: 600; border-bottom: none; }
     .then((res) => { if (!res.ok) throw new Error(res.status); return res.text(); })
     .then((text) => {
       const parts = parseCSV(text);
-      let one = 0, six = 0;
+      let total = 0;
       const body = document.getElementById('rows');
       for (const p of parts) {
-        const unit = Number(p.unit_cost), q1 = Number(p.qty_one_stylus), q6 = Number(p.qty_six_styli);
-        one += unit * q1; six += unit * q6;
+        const unit = Number(p.unit_cost), count = Number(p.quantity);
+        total += unit * count;
         const tr = document.createElement('tr');
         const name = cell('th');
         name.scope = 'row';
@@ -107,14 +107,13 @@ tfoot th, tfoot td { font-weight: 600; border-bottom: none; }
         if (p.link) { const a = cell('a', p.part); a.href = p.link; name.append(a); } else name.textContent = p.part;
         const price = cell('td', money.format(unit), 'num');
         if (!p.link) price.append(cell('span', 'estimate', 'est'));
-        tr.append(name, cell('td', p.details), price, cell('td', q1 ? String(q1) : '', 'num'), cell('td', q6 ? String(q6) : '', 'num'));
+        tr.append(name, cell('td', p.details), price, cell('td', String(count), 'num'), cell('td', money.format(unit * count), 'num'));
         body.append(tr);
       }
-      document.getElementById('totalOne').textContent = money.format(one);
-      document.getElementById('totalSix').textContent = money.format(six);
+      document.getElementById('total').textContent = money.format(total);
       const latest = parts.map((p) => p.checked).filter(Boolean).sort().pop();
       const when = latest ? new Date(latest + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : '';
-      document.getElementById('note').textContent = when ? `Prices checked ${when}.` : '';
+      document.getElementById('note').textContent = when ? `Last price check: ${when}.` : '';
     })
     .catch(() => {
       document.getElementById('note').innerHTML = 'The parts list did not load. It is in <a href="https://github.com/b-47/punch-point/blob/main/bom/parts.csv">parts.csv</a>.';
