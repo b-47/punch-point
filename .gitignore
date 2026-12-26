@@ -19,3 +19,9 @@ Thumbs.db
 # Python cache
 __pycache__/
 *.pyc
+
+# Python environment (uv sync)
+.venv/
+
+# Scratch output of the CAD build (cad/build.py)
+build/

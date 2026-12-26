@@ -1,0 +1,27 @@
+[project]
+name = "punch-point"
+version = "0.1.0"
+description = "Six-solenoid braille embosser head: CAD model, checks and simulation"
+requires-python = "==3.13.*"
+dependencies = [
+    "build123d==0.14.0",
+    "trimesh==5.1.0",
+    "manifold3d",
+    "shapely",
+    "numpy",
+    "scipy",
+    "rtree",
+    "networkx",
+    "pyvista",
+    "pillow",
+]
+
+[dependency-groups]
+fea = [
+    "gmsh>=5.0.0",
+    "pyamg>=5.4.1",
+    "scikit-fem>=13.0.0",
+]
+
+[tool.uv]
+package = false
